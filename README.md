@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリのプロジェクトあり**（`ios-app/`）。Xcode 26.6（GitHub Actions）と Xcode 27.2（手元）でビルドでき、iPhone のシミュレータ（iOS 27.2）で、起動から通知の受け取りまで動くことを確認済み（2026-12-14）。**実機での動作は未確認**。App Store には未申請 |
+| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリは、申請に必要なものをひととおり用意済み**（`ios-app/`。2026-12-14）: Xcode 26.6（GitHub Actions）と Xcode 27.2（手元）でビルドでき、iPhone のシミュレータ（iOS 27.2）で起動から通知の受け取りまで確認済み。サポート・プライバシーポリシーのページ、アプリ内のリンク、App Store 用のスクリーンショット、申請情報の下書きもある。**残っているのは、実機での確認と、署名・アップロード・審査への提出（岩崎さん）**。App Store には未申請 |
 | 一般公開URL（GitHub Pages） | https://kiyotake1229.github.io/muscle-lab/ （2026-11-19 公開。リポジトリ https://github.com/kiyotake1229/muscle-lab 。main に push すると数十秒〜数分で反映） |
 | サポート・プライバシーポリシー | https://kiyotake1229.github.io/muscle-lab/support.html （`support.html`。2026-12-14 公開。App Store 申請のサポートURL・プライバシーポリシーURL。アプリの設定の一番下からも開ける。問い合わせ先は GitHub の Issues） |
 | 開発確認用（Claude Artifact） | https://claude.ai/artifact/432oUJhnLEvRjkd4Y1PGbL （清武のアカウントで開く。2026-11-19 公開） |
@@ -62,11 +62,14 @@
     check.mjs         ルール部分の自動チェック（node tools/check.mjs）
     make-artifact.sh  Claude Artifact に載せる版を作る
     make-icons.sh     icon.svg から PNG を作り直す（iOS アプリ用の元画像 ios-app/assets/ も作る）
+    make-screenshots.mjs   App Store 用のスクリーンショットを作る（node tools/make-screenshots.mjs。要 Google Chrome）
+    screenshot-frame.html  スクリーンショットの台紙（見出しと、アプリを映す枠。make-screenshots.mjs が開く）
   ios-app/            iOS アプリ（Capacitor 7）。下の「iOS アプリ」を参照
     岩崎さんへの引き渡し手順.md   ビルドと App Store 申請の手順・申請情報の下書き
     package.json / package-lock.json / capacitor.config.json
     sync-web.sh       index.html とアイコンを www/ にコピーする
     assets/           アイコン（1024px）と起動画面（2732px）の元画像
+    screenshots/      App Store 用のスクリーンショット（5場面 × 5サイズ。tools/make-screenshots.mjs が作る）
     ios/              Xcode のプロジェクト（開くのは ios/App/App.xcworkspace）
     www/              同梱する Web 資産（sync-web.sh が作る。git には入れない）
   .github/workflows/ios-build.yml   iOS のビルド確認（GitHub Actions。Xcode 26・署名なし）
@@ -138,6 +141,7 @@ bash tools/make-artifact.sh 出力先.html
 - iOS アプリ化と、通知・触覚・記録の控え: [docs/20261119_NEW_0004_IOS_iOSアプリ化と通知・触覚・記録の控え.md](docs/20261119_NEW_0004_IOS_iOSアプリ化と通知・触覚・記録の控え.md)
 - UIScene 対応（Xcode 27 でビルド・起動）と、シミュレータでの動作確認: [docs/20261214_ENH_0005_IOS_UIScene対応とシミュレータでの動作確認.md](docs/20261214_ENH_0005_IOS_UIScene対応とシミュレータでの動作確認.md)
 - サポート・プライバシーポリシーのページと、計算式の出典: [docs/20261214_NEW_0006_ALL_サポートページとアプリ内リンク・計算式の出典.md](docs/20261214_NEW_0006_ALL_サポートページとアプリ内リンク・計算式の出典.md)
+- App Store 用のスクリーンショット: [docs/20261214_NEW_0007_IOS_AppStore用スクリーンショット.md](docs/20261214_NEW_0007_IOS_AppStore用スクリーンショット.md)
 - 変更したら1件ごとに文書を足して `bash docs/manager/generate_docs_json.sh` を実行する
 
 ## 残作業
@@ -156,7 +160,8 @@ bash tools/make-artifact.sh 出力先.html
 - [ ] iOS の実機での確認（振動、通知の音、ロック画面での通知の見え方、iPad での表示、署名をつけたビルド）。岩崎さんのビルド時に見てもらう
 - [x] サポートとプライバシーポリシーのページ（`support.html`）と、アプリの設定からそのページを開くリンク — 2026-12-14（#0006。審査ガイドライン 1.5 と 5.1.1。問い合わせ先は GitHub の Issues。メールアドレスは載せていない）
 - [x] 食事の目安の「計算のしかた」に、基礎代謝の式の出典を載せる — 2026-12-14（#0006。審査ガイドライン 1.4.1）
-- [ ] App Store 用のスクリーンショット（iPhone 6.9 / 6.5 / 5.5インチ、iPad 13インチ）
+- [x] App Store 用のスクリーンショット — 2026-12-14（#0007。5場面 × 5サイズの 25枚。`ios-app/screenshots/`）
+- [ ] iPhone Duo（折りたたみの iPhone）での表示の確認と、iPhone Duo 用のスクリーンショット（Apple の資料では、2027年4月から、iOS 27.1 以降の SDK でビルドするアプリに必須。それより前に申請するなら不要）
 - [ ] App Store 申請（岩崎さん。年齢制限は 9+ になる。手順と下書きは `ios-app/岩崎さんへの引き渡し手順.md`）
 
 ## このアプリの外に残っていること

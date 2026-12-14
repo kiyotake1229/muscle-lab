@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マッスルラボ スクリーンショット台紙</title>
+<!-- App Store 用スクリーンショットの台紙。tools/make-screenshots.mjs が開いて撮影する。
+     手で開いても見られる（マッスルラボ/ を http で配った状態で）: tools/screenshot-frame.html?iw=440&ih=860&scene=home
+     アプリ本体（../index.html）を枠の中に読み込み、確認用の機能（?debug=1 の __mlab）で8週間ぶんの記録を作ってから、場面ごとに操作する。
+     音は鳴らさない（記録を作るときに効果音を OFF にする）。日付は固定（下の FIXED）なので、いつ撮っても同じ内容になる（泡の位置など、動いている部分だけが変わる） -->
+<style>
+  :root { --bg: #080D18; --mint: #58F0B8; --cyan: #5CC9FF; --muted: #93A0BD; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    overflow: hidden; display: flex; flex-direction: column; align-items: center;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #EAF0FF;
+    background:
+      radial-gradient(110% 46% at 50% -6%, rgba(88,240,184,.20) 0%, transparent 64%),
+      radial-gradient(90% 44% at 100% 100%, rgba(92,201,255,.16) 0%, transparent 60%),
+      radial-gradient(80% 40% at 0% 78%, rgba(169,139,255,.12) 0%, transparent 60%),
+      var(--bg);
+  }
+  .cap { text-align: center; padding: 0 6vw; box-sizing: border-box; width: 100%; }
+  .cap h1 {
+    margin: 0; font-weight: 900; line-height: 1.28; letter-spacing: .02em; word-break: keep-all; overflow-wrap: anywhere;
+    background: linear-gradient(90deg, var(--mint), var(--cyan));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .cap p { margin: .55em 0 0; color: var(--muted); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+  .device {
+    position: relative; overflow: hidden; background: var(--bg);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.16), 0 0 120px -30px rgba(88,240,184,.35);
+  }
+  .device iframe { border: 0; display: block; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div class="cap"><h1 id="h"></h1><p id="p"></p></div>
+<div class="device" id="dev"><iframe id="app" title="マッスルラボ"></iframe></div>
+<script>
+const q = new URLSearchParams(location.search);
+const iw = +q.get('iw') || 440, ih = +q.get('ih') || 860; // アプリの表示領域（その端末での CSS ピクセル）
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 撮影の中での「今日」（土曜の朝）。記録はこの日の DAYS 日前から毎日つけたことにする
+const FIXED = new Date(2026, 11, 12, 9, 41, 0).getTime();
+const DAYS = 56;
+const PROFILE = { name: 'マッスル1号', goal: 'bulk', equip: 'dumbbell', minutes: 20, freq: 4, sex: 'm', age: 30, height: 172, weight: 66 };
+const FEELS = ['ok', 'ok', 'easy', 'ok', 'hard', 'ok', 'ok'];
+
+const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) throw new Error('見つからない: ' + sel); el.click(); return el; };
+const SCENES = {
+  home: { h: '鍛えた部位が、そのまま育つ', p: '毎日の筋トレで、自分の「分身」を育てよう',
+    run: async w => {} },
+  menu: { h: '開くだけで、今日のメニュー', p: '器具と時間に合わせて 全103種目から自動で提案',
+    run: async w => { click(w, '[data-act="wk-open"]'); } },
+  set: { h: '1セットずつ、押して進むだけ', p: '休憩タイマーつき。回数は感想から自動で調整',
+    run: async w => { click(w, '[data-act="wk-open"]'); await sleep(500); click(w, '[data-act="wk-start"]'); } },
+  meal: { h: '食事の目安も、毎日わかる', p: 'カロリーとたんぱく質、朝・昼・夜の例まで',
+    prep: api => { api.toggleMeal('b'); }, // 朝食だけ記録済みにしておく（記録したときの知らせを写さないため、開き直す前に行う）
+    run: async w => { click(w, '[data-act="tab"][data-tab="meal"]'); } },
+  log: { h: '続けた分だけ、記録になる', p: '部位ごとのレベル・連続日数・実験の回数',
+    run: async w => { click(w, '[data-act="tab"][data-tab="log"]'); } },
+};
+
+function layout() {
+  const W = innerWidth, H = innerHeight, base = Math.min(W * 0.074, H * 0.036);
+  const cap = document.querySelector('.cap');
+  cap.style.paddingTop = (H * 0.055) + 'px';
+  document.getElementById('h').style.fontSize = base + 'px';
+  document.getElementById('p').style.fontSize = (base * 0.52) + 'px';
+  const top = cap.getBoundingClientRect().bottom + H * 0.035;
+  const s = Math.min((H - top - H * 0.045) / ih, (W * 0.86) / iw);
+  const dev = document.getElementById('dev'), f = document.getElementById('app');
+  dev.style.marginTop = (H * 0.035) + 'px';
+  dev.style.width = iw * s + 'px'; dev.style.height = ih * s + 'px';
+  dev.style.borderRadius = Math.round(Math.min(iw, ih) * 0.09 * s) + 'px';
+  f.style.width = iw + 'px'; f.style.height = ih + 'px'; f.style.transform = `scale(${s})`;
+}
+
+function loadApp() {
+  const f = document.getElementById('app');
+  return new Promise(r => { f.onload = () => r(f.contentWindow); f.src = '../index.html?debug=1&shot=' + Date.now(); });
+}
+
+// 8週間ぶんの記録を作る（毎日開いて、実験の日は実験、回復日は回復を記録。食事と体重も記録する）
+function buildRecord(api, prep) {
+  api.shiftDays((FIXED - Date.now()) / 86400000 - DAYS); // 「今日」を FIXED の DAYS 日前にする
+  const S = api.defaults();
+  Object.assign(S.profile, PROFILE);
+  S.onboarded = true; S.created = api.today();
+  S.set.sound = false; // 撮影中に音を鳴らさない
+  api.S = api.normalize(S);
+  for (let d = 0; d < DAYS; d++) {
+    api.startDay();
+    const c = api.S.cur;
+    if (c.type === 'train') api.simulate(FEELS[d % FEELS.length]); else api.restCheckIn();
+    api.SLOTS.slice(0, 2 + (d * 5) % 3).forEach(s => api.toggleMeal(s.id));
+    if (d % 4 === 0) api.logWeight(66 + d * 0.035 + ((d * 7) % 5 - 2) * 0.08);
+    api.shiftDays(1);
+  }
+  api.startDay();
+  if (api.S.cur.type !== 'train') api.setTrainToday(); // 撮影する日は実験の日にする
+  if (prep) prep(api);
+  api.pending.week = null; api.pending.rank = null;    // 研究発表・ランクアップの知らせは出さない
+  api.save();
+}
+
+// 撮影する場面を用意する。記録を作ってからアプリを読み込み直し、操作して、少し待つ
+window.setupScene = async name => {
+  const sc = SCENES[name];
+  if (!sc) throw new Error('場面の名前が違う: ' + name);
+  document.getElementById('h').textContent = sc.h;
+  document.getElementById('p').textContent = sc.p;
+  layout();
+  localStorage.clear(); sessionStorage.clear();
+  let w = await loadApp();
+  if (!w.__mlab) throw new Error('確認用の機能（__mlab）が無い');
+  buildRecord(w.__mlab, sc.prep);
+  w = await loadApp(); // 作った記録で開き直す（ずらした日付は sessionStorage に残っている）
+  const api = w.__mlab;
+  await sleep(600);
+  await sc.run(w);
+  await sleep(sc.wait || 1400); // 画面の切り替えと、数字が増える動きが終わるのを待つ
+  const lv = Object.fromEntries(api.PARTS.map(p => [p.id, api.lvInfo(api.S.parts[p.id].exp).lv]));
+  return { today: api.today(), type: api.S.cur.type, streak: api.S.streak.cur, rank: api.RANKS[api.rankIdx(api.S.rp)].n, sessions: api.S.totals.sessions, lv,
+    sound: api.S.set.sound, sheets: w.document.querySelectorAll('.ov').length };
+};
+layout();
+if (q.get('scene')) setupScene(q.get('scene')).then(r => console.log(JSON.stringify(r)), e => console.error(e));
+</script>
+</body>
+</html>

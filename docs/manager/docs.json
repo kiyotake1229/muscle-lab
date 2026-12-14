@@ -1,8 +1,18 @@
 {
-  "next_no": 7,
-  "total": 6,
-  "generated_at": "2026-12-14T23:27:25.427649",
+  "next_no": 8,
+  "total": 7,
+  "generated_at": "2026-12-14T23:38:43.238895",
   "documents": [
+    {
+      "no": 7,
+      "date": "2026-12-14",
+      "type": "NEW",
+      "category": "IOS",
+      "title": "AppStore用スクリーンショット",
+      "filename": "20261214_NEW_0007_IOS_AppStore用スクリーンショット.md",
+      "extension": "md",
+      "summary": "App Store の申請に使うスクリーンショットを、見出し入りで 25枚（5場面 × 5サイズ）作った。作るためのスクリプト（`tools/make-screenshots.mjs`）と台紙（`tools/screenshot-frame.html`）も入れてあり、アプリの見た目を変えたあとに同じ手順で作り直せる。アプリ本体は変えていない。これで、申請の前に足りなかったもの（#0004 で挙げた"
+    },
     {
       "no": 6,
       "date": "2026-12-14",
