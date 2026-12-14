@@ -1,8 +1,18 @@
 {
-  "next_no": 5,
-  "total": 4,
-  "generated_at": "2026-11-26T00:06:23.627316",
+  "next_no": 6,
+  "total": 5,
+  "generated_at": "2026-12-14T23:21:20.898760",
   "documents": [
+    {
+      "no": 5,
+      "date": "2026-12-14",
+      "type": "ENH",
+      "category": "IOS",
+      "title": "UIScene対応とシミュレータでの動作確認",
+      "filename": "20261214_ENH_0005_IOS_UIScene対応とシミュレータでの動作確認.md",
+      "extension": "md",
+      "summary": "手元の Mac に Xcode 27.2 が入ったので、iOS アプリを Xcode 27 でもビルド・起動できる形にした。変更前は、最低対応 iOS が 14.0 のため Xcode 27.2 ではビルドできなかった。UIScene に対応し（`SceneDelegate.swift` と `Info.plist` の `UIApplicationSceneManifest`）、最低対応 iOS"
+    },
     {
       "no": 4,
       "date": "2026-11-19",

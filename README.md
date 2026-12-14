@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリのプロジェクトを作成済み**（`ios-app/`。2026-11-19。GitHub Actions でのビルド確認は成功（2026-11-20、Xcode 26.6）。**シミュレータ・実機での起動と動作は未確認**。App Store には未申請） |
+| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリのプロジェクトあり**（`ios-app/`）。Xcode 26.6（GitHub Actions）と Xcode 27.2（手元）でビルドでき、iPhone のシミュレータ（iOS 27.2）で、起動から通知の受け取りまで動くことを確認済み（2026-12-14）。**実機での動作は未確認**。App Store には未申請 |
 | 一般公開URL（GitHub Pages） | https://kiyotake1229.github.io/muscle-lab/ （2026-11-19 公開。リポジトリ https://github.com/kiyotake1229/muscle-lab 。main に push すると数十秒〜数分で反映） |
 | 開発確認用（Claude Artifact） | https://claude.ai/artifact/432oUJhnLEvRjkd4Y1PGbL （清武のアカウントで開く。2026-11-19 公開） |
 | 本体 | `index.html`（約190KB・約2,500行。画面・ルール・分身の絵まですべて1ファイル。Web 版と iOS アプリで同じファイルを使う） |
@@ -115,8 +115,8 @@ npm install      # node_modules/ は約100MB。Dropbox に置いたままにし�
 npm run sync     # index.html を同梱し直し、pod install まで行う
 ```
 
-- この Mac には Xcode が無い。`npm run sync` は最後の `xcodebuild clean` だけ失敗するが、同梱と `pod install` は済む。Xcode でのビルドは、GitHub Actions（`.github/workflows/ios-build.yml`）か、岩崎さんの Mac で確かめる
-- Xcode は 26 を使う（Capacitor 7 は UIScene に対応していないため、Xcode 27 では起動しないアプリになるおそれがある）
+- この Mac には Xcode 27.2 が入っている（2026-12 から）。`npm run sync` は最後まで通り、`xcodebuild` でシミュレータ向けにビルドして、シミュレータで動かせる（手順は #0005）。Xcode 26 でのビルドは GitHub Actions（`.github/workflows/ios-build.yml`）が push のたびに確かめる
+- Xcode は 26 でも 27 でもよい。UIScene に対応済み（`SceneDelegate.swift` と `Info.plist` の `UIApplicationSceneManifest`。#0005）で、最低対応 iOS は 15.0
 - アイコンや起動画面を変えるときは、`icon.svg` を直して `bash tools/make-icons.sh` → `ios-app/` で `npm run icons`
 - `ios/App/App/Info.plist`（言語 `ja`・暗号化の申告・縦向き固定・ステータスバーと外観）と `PrivacyInfo.xcprivacy`（プライバシーマニフェスト）は手で入れてある。`ios/` を作り直すときは #0004 の手順で入れ直す
 
@@ -134,6 +134,7 @@ bash tools/make-artifact.sh 出力先.html
 - GitHub Pages で公開: [docs/20261119_DPL_0002_ALL_GitHubPagesで公開.md](docs/20261119_DPL_0002_ALL_GitHubPagesで公開.md)
 - ほかのアプリのキャッシュを消してしまう不具合の修正（`sw.js`）: [docs/20261119_BUG_0003_PWA_ほかのアプリのキャッシュを消してしまう不具合.md](docs/20261119_BUG_0003_PWA_ほかのアプリのキャッシュを消してしまう不具合.md)
 - iOS アプリ化と、通知・触覚・記録の控え: [docs/20261119_NEW_0004_IOS_iOSアプリ化と通知・触覚・記録の控え.md](docs/20261119_NEW_0004_IOS_iOSアプリ化と通知・触覚・記録の控え.md)
+- UIScene 対応（Xcode 27 でビルド・起動）と、シミュレータでの動作確認: [docs/20261214_ENH_0005_IOS_UIScene対応とシミュレータでの動作確認.md](docs/20261214_ENH_0005_IOS_UIScene対応とシミュレータでの動作確認.md)
 - 変更したら1件ごとに文書を足して `bash docs/manager/generate_docs_json.sh` を実行する
 
 ## 残作業
@@ -148,7 +149,8 @@ bash tools/make-artifact.sh 出力先.html
 - [x] iOS アプリのプロジェクト作成（Capacitor 7。ローカル通知・触覚・記録の控え・申告）— 2026-11-19（#0004）
 - [x] この変更（#0004）のコミットと push — 2026-11-20（コミット `0c0f5cf`。公開中の Web 版も新しい本体に入れ替わり、内蔵ブラウザで動作を確認済み）
 - [x] iOS のビルド確認（GitHub Actions）— 2026-11-20 に成功（[実行 44551088212](https://github.com/kiyotake1229/muscle-lab/actions/runs/44551088212)。Xcode 26.6。シミュレータ向け Debug と実機向け Release の署名なしビルド、できたアプリに入った申告の点検まで）。この Mac には Xcode が無いので、シミュレータ・実機での起動は未確認
-- [ ] iOS の実機での確認（起動、通知の表示と音、振動、ステータスバーとキーボードの色、iPad での表示）。岩崎さんのビルド時に見てもらう
+- [x] iOS のシミュレータでの確認 — 2026-12-14（#0005。Xcode 27.2 でビルドし、iPhone 17・iOS 27.2 で、起動・はじめての設定・実験・食事・設定・通知の許可と予約と受け取り・控えからの復元まで）
+- [ ] iOS の実機での確認（振動、通知の音、ロック画面での通知の見え方、iPad での表示、署名をつけたビルド）。岩崎さんのビルド時に見てもらう
 - [ ] **サポートとプライバシーポリシーのページ**（GitHub Pages に足す。問い合わせ先を載せる）と、**アプリの中からそのページを開くリンク**（審査ガイドライン 1.5 と 5.1.1。申請の前に必須。Web 版のアプリの URL をそのままサポートURLにはできない）
 - [ ] App Store 用のスクリーンショット（iPhone 6.9 / 6.5 / 5.5インチ、iPad 13インチ）
 - [ ] App Store 申請（岩崎さん。年齢制限は 9+ になる。手順と下書きは `ios-app/岩崎さんへの引き渡し手順.md`）
@@ -160,7 +162,6 @@ bash tools/make-artifact.sh 出力先.html
 ## 今後の候補
 
 - 食事の目安の「計算のしかた」に、計算式の出典（参考文献）を載せる（App Store の審査で求められることがある。審査ガイドライン 1.4.1）
-- UIScene への対応（Capacitor 8 への更新など。Xcode 27 が申請に必須になる前。2027年春の予定）
 - 種目ごとの動きの図（いまは効く部位に色がつく図のみ）
 - 回復日のストレッチメニュー
 - 分身の着せ替え（ランクの報酬を増やす）

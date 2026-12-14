@@ -3,8 +3,9 @@
 # あわせて、App Store のアップロードで見られる申告（プライバシーマニフェスト・暗号化・言語）がアプリに入っていることを確かめる。
 # App Store への申請には使わない（申請は Xcode の Archive で行う。ios-app/岩崎さんへの引き渡し手順.md）。
 #
-# Xcode は 26 で確かめる。このプロジェクトは Capacitor 7 のままで UIScene に対応していないため、
-# Xcode 27（iOS 27 の SDK）でビルドすると起動しないおそれがある。ランナーは macos-26 に固定し、既定が 26 でなければ 26 を選び直す。
+# ここでは Xcode 26 で確かめる（ランナーは macos-26 に固定し、既定が 26 でなければ 26 を選び直す）。
+# このプロジェクトは UIScene に対応済み（SceneDelegate.swift と Info.plist の UIApplicationSceneManifest。docs #0005）で、
+# Xcode 27 でもビルド・起動できる。Xcode 27.2 でのビルドとシミュレータでの起動は、手元の Mac で確かめている。
 #
 # 失敗を見逃さないための決まり（MAZE・そなえ帳・思考力の ios-build.yml と同じ）:
 #   - xcodebuild の出力を tee / tail に流すので、set -o pipefail で xcodebuild の失敗をそのまま失敗にする
@@ -93,6 +94,7 @@ jobs:
           plutil -lint ios/App/App/Info.plist
           plutil -lint ios/App/App/PrivacyInfo.xcprivacy
           grep -q "PrivacyInfo.xcprivacy in Resources" ios/App/App.xcodeproj/project.pbxproj || { echo "::error::PrivacyInfo.xcprivacy がアプリ（App ターゲットの Resources）に入っていません"; exit 1; }
+          grep -q "SceneDelegate.swift in Sources" ios/App/App.xcodeproj/project.pbxproj || { echo "::error::SceneDelegate.swift がアプリ（App ターゲットの Sources）に入っていません"; exit 1; }
           test -d ios/App/Pods || { echo "::error::pod install が行われていません"; exit 1; }
 
       - name: Build for iOS Simulator (Debug, no signing)
@@ -132,6 +134,9 @@ jobs:
           # 画面が暗い1色のアプリなので、ステータスバーの文字を白に、キーボードなどの外観を暗い色にしてある
           [ "$($PB -c "Print :UIStatusBarStyle" "$APP/Info.plist")" = "UIStatusBarStyleLightContent" ] || { echo "::error::UIStatusBarStyle が UIStatusBarStyleLightContent ではありません（ステータスバーの文字が見えなくなる）"; exit 1; }
           [ "$($PB -c "Print :UIUserInterfaceStyle" "$APP/Info.plist")" = "Dark" ] || { echo "::error::UIUserInterfaceStyle が Dark ではありません"; exit 1; }
+          # UIScene 対応と最低対応 iOS（どちらかが欠けると、Xcode 27 ではビルドできないか、起動直後に止まる）
+          [ "$($PB -c "Print :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName" "$APP/Info.plist")" = "App.SceneDelegate" ] || { echo "::error::UIScene の設定（UIApplicationSceneManifest の SceneDelegate）がありません"; exit 1; }
+          [ "$($PB -c "Print :MinimumOSVersion" "$APP/Info.plist")" = "15.0" ] || { echo "::error::最低対応 iOS が 15.0 ではありません"; exit 1; }
           echo "表示名: $($PB -c "Print :CFBundleDisplayName" "$APP/Info.plist")"
           echo "バージョン: $($PB -c "Print :CFBundleShortVersionString" "$APP/Info.plist")（$($PB -c "Print :CFBundleVersion" "$APP/Info.plist")）"
           echo "同梱した Web 資産:"; ls -1 "$APP/public"
