@@ -1,4 +1,4 @@
-# iOS のビルド確認（署名なし）。手元に Xcode が無いため、GitHub の macOS ランナーで
+# iOS のビルド確認（署名なし）。手元の Mac には Xcode 27 しか入らないため、Xcode 26 でのビルドは GitHub の macOS ランナーで確かめる。
 # npm ci → www/ へコピー → cap sync（pod install）→ xcodebuild が通ることを確かめる。
 # あわせて、App Store のアップロードで見られる申告（プライバシーマニフェスト・暗号化・言語）がアプリに入っていることを確かめる。
 # App Store への申請には使わない（申請は Xcode の Archive で行う。ios-app/岩崎さんへの引き渡し手順.md）。
