@@ -87,6 +87,7 @@ svg{display:block}
 .btn.amber{background:linear-gradient(135deg,#FFD08A,#FFA95C);color:#3A2100;box-shadow:0 10px 26px rgba(255,169,92,.24),inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.sec{background:var(--panel2);border:1px solid var(--line2)}
 .btn.ghost{min-height:44px;color:var(--muted);font-size:14px;font-weight:700}
+a.btn{text-decoration:none}
 .btn.on{background:rgba(255,185,92,.14);color:var(--amber);border:1px solid rgba(255,185,92,.4)}
 .btn.danger{background:var(--rose);color:#3A0612}
 .btn.sm{min-height:44px;font-size:14px;border-radius:14px;padding:0 12px}
@@ -535,6 +536,8 @@ svg{display:block}
    ===================================================================== */
 const VERSION='1.0.0';
 const SAVE_KEY='musclelab.v1';
+// 使い方・よくある質問・プライバシーポリシー・問い合わせ先のページ（外部のページ。設定の一番下から開く）
+const SUPPORT_URL='https://kiyotake1229.github.io/muscle-lab/support.html';
 
 /* ---------- 1. 道具 ---------- */
 const HAS_DOM=typeof document!=='undefined'&&!!document.getElementById;
@@ -1175,7 +1178,8 @@ function remindList(){
       if(c.type==='train'&&c.plan) body='今日は '+c.plan.parts.map(p=>PART[p].name).join('・')+' の'+c.plan.items.length+'種目（約'+c.plan.est+'分）。'+S.profile.name.replace(/%/g,'％')+'が待っています。';
       else{ title='今日は回復日です'; body='回復を記録すると、連続日数が続きます。'; }
     }
-    // sound は空の指定にする。iOS では指定が無いと無音になり、空（見つからない名前）なら端末の標準の通知音が鳴る
+    // sound は空の文字にする。iOS では sound の指定が無いと無音になり、空の文字なら端末の標準の通知音になる（プラグインの説明どおり）。
+    // iOS 27 のシミュレータで、届いた通知の記録が「音を鳴らす」になることを確かめた（予約の段階の記録では、音の有無は分からない）
     out.push({id:RM_ID+i,title,body,sound:'',schedule:{at}});
   }
   return out;
@@ -1925,6 +1929,8 @@ ACT['nut-info']=()=>{
     +'<li><span>脂質（全体の25%）</span><b>'+n.f+' g</b></li><li><span>炭水化物（残り）</span><b>'+n.c+' g</b></li></ul>'
     +'<p class="note">基礎代謝は、性別・年齢・身長・体重から Mifflin-St Jeor の式で計算しています。'+(p.goal==='bulk'?'筋肉をつける目的のため、使う量より1割多くしています。':p.goal==='cut'?(n.minor?'18歳未満のため、減らす調整はしていません。':'体をしぼる目的のため、使う量より少なくしています（減らすのは最大500kcalまで。基礎代謝は下回りません）。'):'健康を保つ目的のため、使う量と同じにしています。')+'</p>'
     +'<p class="note">1日の量は、朝25%・昼35%・夜30%・間食10% に分けています。たんぱく質は毎食に分けてとる配分です。</p>'
+    +'<p class="fine">基礎代謝の式の出典: Mifflin MD, St Jeor ST ほか. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241-247.（19〜78歳の健康な成人のデータから作られた式です。それ以外の年齢では、目安としての精度が下がります。性別を「答えない」にしたときは、男性の式と女性の式の中間の値を使います）</p>'
+    +'<p class="fine">1日に使う量の係数、目的ごとの増減、たんぱく質と脂質の量、食事ごとの配分は、このアプリが決めている目安です。</p>'
     +'<p class="fine">これは一般的な目安で、診断や治療の代わりにはなりません。持病のある方、妊娠中の方は医師に相談してください。</p>'
     +'<button class="btn sec" data-act="settings">体のデータを変更する</button>');
 };
@@ -2076,6 +2082,7 @@ function settingsHTML(){
     +(NATIVE?remindHTML():'')
     +'<h3 class="h3">記録の引き継ぎ</h3>'
     +'<div class="col"><button class="btn sec" data-act="export">'+ic('copy')+'記録を書き出す</button><button class="btn sec" data-act="import">記録を読み込む</button><button class="btn ghost danger-t" data-act="reset">すべての記録を消す</button></div>'
+    +'<a class="btn ghost" href="'+SUPPORT_URL+'" target="_blank" rel="noopener">'+ic('info')+'サポート・プライバシーポリシー</a>'
     +'<p class="fine">マッスルラボ v'+VERSION+'<br>記録はこの端末の中だけに保存され、外部には送信されません。トレーニングと食事の内容は一般的な目安です。持病やけがのある方は、医師に相談のうえで行ってください。</p>';
 }
 // お知らせの欄（iOS アプリの中だけ出す。Web・PWA には通知を届けるしくみが無いので出さない）

@@ -3,6 +3,7 @@
 // index.html の中のスクリプトを取り出して Node.js の中で実行し、
 // メニュー作り・回復・レベル・食事の目安・研究発表を、設定の全組み合わせで確かめる。
 // 最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。
+// あわせて、サポートページ（support.html）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -303,7 +304,7 @@ function startNative(n, profile) {
   ok(list.length === 14 && list.every((x, i) => x.id === 4100 + i), `予約の件数か番号が想定と違う（${list.length}件）`);
   ok(list.every(x => typeof x.title === 'string' && x.title && typeof x.body === 'string' && x.body && !/%/.test(x.title + x.body)), '予約の題名か本文が空（または % を含む）');
   ok(list.every(x => Object.prototype.toString.call(x.schedule.at) === '[object Date]'), '予約の時刻が日付の形（Date）で渡されていない');
-  ok(list.every(x => x.sound === ''), '通知音の指定が無い（iOS では指定が無いと無音になる。空の指定で標準の音が鳴る）');
+  ok(list.every(x => x.sound === ''), '通知音の指定が無い（iOS では指定が無いと無音になる。空の文字を渡すと標準の通知音になる）');
   ok(list.every((x, i) => x.schedule.at.getHours() === 19 && x.schedule.at.getMinutes() === 0 && Math.round((x.schedule.at.getTime() - new Date(2026, 10, 19, 19, 0, 0).getTime()) / 86400000) === i), '予約の日時が「今日から14日ぶんの19:00」になっていない');
   ok(list.length > 0 && list[0].title === '実験の時間です' && /種目（約\d+分）/.test(list[0].body) && list[0].body.includes(q.api.S.profile.name), '今日のぶんの文面に、今日のメニューが入っていない');
   ok(list.length > 1 && list[1].body === 'ラボを開いて、今日のメニューを確かめましょう。', '明日以降の文面が想定と違う');
@@ -356,6 +357,27 @@ function startNative(n, profile) {
   f.state.failSchedule = false; f.calls.length = 0;
   await f.api.syncRemind(false);
   ok(f.of('LocalNotifications', 'schedule').length === 1 && f.of('LocalNotifications', 'schedule')[0].arg.notifications.length === 14, '予約に失敗したあと、やり直していない');
+}
+
+// ---- 6. サポートページと、アプリの中からのリンク・計算式の出典（App Store の審査で要るもの。消えていないことを確かめる） ----
+{
+  const SUPPORT = 'https://kiyotake1229.github.io/muscle-lab/support.html';
+  ok(html.includes(`const SUPPORT_URL='${SUPPORT}';`), 'サポートページの URL（SUPPORT_URL）が想定と違う');
+  ok(html.includes(`href="'+SUPPORT_URL+'" target="_blank" rel="noopener"`), '設定の画面に、サポート・プライバシーポリシーへのリンクが無い（または別の画面で開く形になっていない）');
+  ok(html.includes('Am J Clin Nutr. 1990;51(2):241-247'), '「計算のしかた」に、基礎代謝の式の出典が無い');
+  const sp = path.join(dir, '..', 'support.html');
+  const sup = fs.existsSync(sp) ? fs.readFileSync(sp, 'utf8') : '';
+  ok(sup.length > 0, 'support.html が無い');
+  for (const id of ['about', 'howto', 'faq', 'notice', 'health', 'privacy', 'contact']) ok(new RegExp(`<section[^>]* id="${id}"`).test(sup), `support.html に ${id} の章が無い`);
+  ok(sup.includes(`<link rel="canonical" href="${SUPPORT}">`), 'support.html の正式な URL（canonical）が想定と違う');
+  ok(sup.includes('href="https://github.com/kiyotake1229/muscle-lab/issues"'), 'support.html に問い合わせ先（GitHub の Issues）が無い');
+  ok(sup.includes('doi:10.1093/ajcn/51.2.241'), 'support.html に基礎代謝の式の出典が無い');
+  // 読み込むのは同じフォルダのファイルだけ（外部のスクリプト・スタイル・フォント・画像を読まない）
+  ok(!/<script\b/i.test(sup) && !/<(?:link|img|iframe|source)\b[^>]*(?:href|src)="(?:https?:)?\/\/(?!kiyotake1229\.github\.io\/muscle-lab\/)/i.test(sup) && !/url\(\s*["']?(?:https?:)?\/\//i.test(sup) && !/@import/i.test(sup), 'support.html が外部のファイルを読み込んでいる（またはスクリプトを含んでいる）');
+  // リンク先は、このアプリのページと、このアプリの GitHub だけ
+  const outs = [...sup.matchAll(/<a\b[^>]*\bhref="(https?:[^"]+)"/g)].map(x => x[1]);
+  ok(outs.length > 0 && outs.every(u => u.startsWith('https://kiyotake1229.github.io/muscle-lab/') || u.startsWith('https://github.com/kiyotake1229/muscle-lab/')), 'support.html に、想定していない外部へのリンクがある');
+  ok(!/mailto:/i.test(sup), 'support.html にメールアドレスへのリンクがある（載せるかどうかは清武が決める）');
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);
