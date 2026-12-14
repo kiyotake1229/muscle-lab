@@ -32,7 +32,7 @@ App Store の申請に使うスクリーンショットを、見出し入りで 
 | `iphone-5.5/` | 1242 × 2208 | ホームボタン搭載 iPhone（大型ディスプレイ） | 任意 |
 | `ipad-13/` | 2064 × 2752 | iPad 13インチディスプレイ | iPad でアプリを実行する場合は必須 |
 
-呼び名と要件は、Apple の「スクリーンショットの仕様」（https://developer.apple.com/jp/help/app-store-connect/reference/screenshot-specifications/ ）を 2026-12-14 に内蔵ブラウザで開いて確かめた。同じ資料に、次の2点がある。
+呼び名と要件は、Apple の「スクリーンショットの仕様」（https://developer.apple.com/jp/help/app-store-connect/reference/app-information/screenshot-specifications ）を 2026-12-14 に内蔵ブラウザで開いて確かめた。同じ資料に、次の2点がある。
 
 - 画像にアルファチャンネルや透過を含められない（作った画像は JPEG・透過なし）
 - **「2027年4月より、iOS 27.1 SDK 以降を使用するアプリには（iPhone Duo 用の）スクリーンショットが必須となります」**。大きさは 1398 × 2034（アウターディスプレイ）と 2007 × 2853（インナーディスプレイ）。今回は作っていない（iPhone Duo での表示を確かめていないため。下の「未確認・残り」）
@@ -76,7 +76,7 @@ node tools/make-screenshots.mjs iphone-6.9 home    # 端末や場面をしぼる
 ## 確認
 
 - 25枚すべての大きさを `sips` で確かめた（上の表のとおり）。色は RGB、透過なし
-- 画像を開いて見た: 6.9インチの5場面、6.3インチ（必須の大きさ）の記録、5.5インチのホームと記録、iPad のホームとセットの画面。見出しが切れていないこと、枠の中にアプリが収まっていること、知らせ（トースト）や重ね画面が写り込んでいないこと
+- 画像を開いて見た: 6.9インチの5場面、6.3インチ（必須の大きさ）のホーム・セット・記録、5.5インチのホームと記録、iPad のホームとセットの画面。見出しが切れていないこと、枠の中にアプリが収まっていること、知らせ（トースト）や重ね画面が写り込んでいないこと
 - iPad は、アプリが画面の中央に iPhone と同じ幅で出る作りなので、枠の左右が空く（アプリの実際の表示のとおり）。セットの画面は、縦に長いぶん上下の空きも大きい
 - スクリプトの出力で、どの画像も「今日 2026-12-12・実験の日・連続 56日・教授・効果音 OFF・重ね画面 0」になっていることを確かめた
 - `node tools/check.mjs`: PASS 207,791 項目（アプリ本体は変えていない）
@@ -92,7 +92,7 @@ node tools/make-screenshots.mjs iphone-6.9 home    # 端末や場面をしぼる
 | 環境 | URL |
 |------|-----|
 | 台紙を手で開く（`マッスルラボ/` を http で配った状態で） | http://localhost:8821/tools/screenshot-frame.html?iw=440&ih=860&scene=home |
-| Apple の仕様 | https://developer.apple.com/jp/help/app-store-connect/reference/screenshot-specifications/ |
+| Apple の仕様 | https://developer.apple.com/jp/help/app-store-connect/reference/app-information/screenshot-specifications |
 
 ## 作業概要と概算費用
 

@@ -72,7 +72,8 @@ jobs:
           node --version
 
       - name: Rule check (web app)
-        # アプリのルールと、iOS アプリの中だけ動く部分（Capacitor を模した環境）の自動チェック
+        # アプリのルールと、iOS アプリの中だけ動く部分（Capacitor を模した環境）の自動チェック。
+        # サポートページと、起動画面の画像の大きさ（大きすぎると起動のときに真っ黒になる。docs #0008）も確かめる
         working-directory: .
         run: node tools/check.mjs
 

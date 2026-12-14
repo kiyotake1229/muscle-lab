@@ -4,6 +4,7 @@
 // メニュー作り・回復・レベル・食事の目安・研究発表を、設定の全組み合わせで確かめる。
 // 最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。
 // あわせて、サポートページ（support.html）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる。
+// iOS の起動画面の画像が、iOS の上限に収まる大きさであることも確かめる。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -378,6 +379,23 @@ function startNative(n, profile) {
   const outs = [...sup.matchAll(/<a\b[^>]*\bhref="(https?:[^"]+)"/g)].map(x => x[1]);
   ok(outs.length > 0 && outs.every(u => u.startsWith('https://kiyotake1229.github.io/muscle-lab/') || u.startsWith('https://github.com/kiyotake1229/muscle-lab/')), 'support.html に、想定していない外部へのリンクがある');
   ok(!/mailto:/i.test(sup), 'support.html にメールアドレスへのリンクがある（載せるかどうかは清武が決める）');
+}
+
+// ---- 7. iOS の起動画面の画像の大きさ（大きすぎると、iOS が起動画面を作れず、起動のときに真っ黒になる。docs #0008） ----
+// iOS 27.2 では、起動画面に使う画像を広げたときの大きさ（幅 × 高さ × 4バイト）が 25,000,000 バイトを超えると作られない。
+// @capacitor/assets が作る 2732×2732（約29.9MB）は超えるので、npm run icons の最後に 2048px へ縮めている。
+{
+  const sdir = path.join(dir, '..', 'ios-app', 'ios', 'App', 'App', 'Assets.xcassets', 'Splash.imageset');
+  const pngs = fs.existsSync(sdir) ? fs.readdirSync(sdir).filter(f => f.endsWith('.png')) : [];
+  ok(pngs.length === 6, `起動画面の画像が 6枚ではない（${pngs.length}枚）`);
+  for (const f of pngs) {
+    const b = fs.readFileSync(path.join(sdir, f));
+    const isPng = b.length > 24 && b.readUInt32BE(0) === 0x89504e47 && b.toString('latin1', 12, 16) === 'IHDR';
+    const w = isPng ? b.readUInt32BE(16) : 0, h = isPng ? b.readUInt32BE(20) : 0;
+    ok(isPng && w > 0 && h > 0 && w * h * 4 <= 20000000, `起動画面の画像 ${f} が大きすぎる（${w}×${h}。iOS の上限 25,000,000 バイトに余裕をもって収めるため、幅 × 高さ × 4 を 20,000,000 以下にする。npm run icons を使えば 2048px に縮まる）`);
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, '..', 'ios-app', 'package.json'), 'utf8'));
+  ok(/sips -Z 2048 ios\/App\/App\/Assets\.xcassets\/Splash\.imageset\/\*\.png/.test((pkg.scripts || {}).icons || ''), 'ios-app/package.json の icons に、起動画面の画像を 2048px に縮める手順（sips -Z 2048）が無い');
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);
