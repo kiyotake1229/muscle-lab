@@ -6,41 +6,46 @@
 <title>マッスルラボ スクリーンショット台紙</title>
 <!-- App Store 用スクリーンショットの台紙。tools/make-screenshots.mjs が開いて撮影する。
      手で開いても見られる（マッスルラボ/ を http で配った状態で）: tools/screenshot-frame.html?iw=440&ih=860&scene=home
+     ?full=1 を足すと、見出しも枠も出さずに、アプリを画面いっぱいに等倍で映す（iPhone の Safari などで、表示を確かめるとき用。
+     押さなくても8週間ぶんの記録が入った画面になり、音も鳴らない）
      アプリ本体（../index.html）を枠の中に読み込み、確認用の機能（?debug=1 の __mlab）で8週間ぶんの記録を作ってから、場面ごとに操作する。
      音は鳴らさない（記録を作るときに効果音を OFF にする）。日付は固定（下の FIXED）なので、いつ撮っても同じ内容になる（泡の位置など、動いている部分だけが変わる）。
      種目の動きの見本は、決まった瞬間で止めてから撮る（freezeMotion） -->
 <style>
-  :root { --bg: #080D18; --mint: #58F0B8; --cyan: #5CC9FF; --muted: #93A0BD; }
+  /* 見た目はアプリ本体と同じ考え方（docs #0013）: 上はラボの紺、下はノートの方眼紙。見出しの上の札は、アプリの中のラベルのテープと同じ形 */
+  :root { --lab: #080D18; --paper: #F3F5EE; --ink: #0D1526; --fg: #EEF3FF; --muted: #9AA7C2; }
   html, body { margin: 0; height: 100%; }
   body {
-    overflow: hidden; display: flex; flex-direction: column; align-items: center;
-    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #EAF0FF;
-    background:
-      radial-gradient(110% 46% at 50% -6%, rgba(88,240,184,.20) 0%, transparent 64%),
-      radial-gradient(90% 44% at 100% 100%, rgba(92,201,255,.16) 0%, transparent 60%),
-      radial-gradient(80% 40% at 0% 78%, rgba(169,139,255,.12) 0%, transparent 60%),
-      var(--bg);
+    overflow: hidden; display: flex; flex-direction: column; align-items: center; position: relative;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", -apple-system, sans-serif; color: var(--fg); background: var(--lab);
   }
-  .cap { text-align: center; padding: 0 6vw; box-sizing: border-box; width: 100%; }
-  .cap h1 {
-    margin: 0; font-weight: 900; line-height: 1.28; letter-spacing: .02em; word-break: keep-all; overflow-wrap: anywhere;
-    background: linear-gradient(90deg, var(--mint), var(--cyan));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* 下から出てくるノートの紙（端末の後ろ） */
+  .paper {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 17%; border-radius: 2.2vw 2.2vw 0 0;
+    background: linear-gradient(rgba(8,122,85,.1) 1px, transparent 1px) 0 0 / 100% var(--g), linear-gradient(90deg, rgba(8,122,85,.1) 1px, transparent 1px) 0 0 / var(--g) 100%, var(--paper);
   }
-  .cap p { margin: .55em 0 0; color: var(--muted); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
-  .device {
-    position: relative; overflow: hidden; background: var(--bg);
-    box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.16), 0 0 120px -30px rgba(88,240,184,.35);
-  }
+  .cap { position: relative; text-align: center; padding: 0 6vw; box-sizing: border-box; width: 100%; }
+  .cap .tag { display: inline-block; padding: .3em .85em .22em; border-radius: .28em; background: var(--fg); color: var(--ink); font-weight: 700; letter-spacing: .12em; line-height: 1.4; }
+  .cap h1 { margin: .5em 0 0; font-weight: 800; line-height: 1.3; letter-spacing: .01em; font-feature-settings: "palt"; word-break: keep-all; overflow-wrap: anywhere; }
+  .cap p { margin: .6em 0 0; color: var(--muted); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+  .device { position: relative; overflow: hidden; background: var(--lab); }
   .device iframe { border: 0; display: block; transform-origin: 0 0; }
+  /* 表示の確認用（?full=1）: 見出しも枠も出さず、アプリを画面いっぱいに等倍で映す。
+     大きさは CSS に任せる（iPhone の Safari は、下のバーの出入りで画面の高さが変わるため） */
+  body.full .cap, body.full .paper { display: none; }
+  body.full .device { position: fixed; inset: 0; }
+  body.full .device iframe { width: 100%; height: 100%; }
 </style>
 </head>
 <body>
-<div class="cap"><h1 id="h"></h1><p id="p"></p></div>
+<div class="paper"></div>
+<div class="cap"><span class="tag" id="t"></span><h1 id="h"></h1><p id="p"></p></div>
 <div class="device" id="dev"><iframe id="app" title="マッスルラボ"></iframe></div>
 <script>
 const q = new URLSearchParams(location.search);
+const full = q.get('full') === '1';
 const iw = +q.get('iw') || 440, ih = +q.get('ih') || 860; // アプリの表示領域（その端末での CSS ピクセル）
+if (full) document.body.classList.add('full');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 撮影の中での「今日」（土曜の朝）。記録はこの日の DAYS 日前から毎日つけたことにする
@@ -51,31 +56,36 @@ const FEELS = ['ok', 'ok', 'easy', 'ok', 'hard', 'ok', 'ok'];
 
 const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) throw new Error('見つからない: ' + sel); el.click(); return el; };
 const SCENES = {
-  home: { h: '鍛えた部位が、そのまま育つ', p: '毎日の筋トレで、自分の「分身」を育てよう',
+  home: { t: 'ラボ', h: '鍛えた部位が、そのまま育つ', p: '毎日の筋トレで、自分の「分身」を育てよう',
     run: async w => {} },
-  menu: { h: '開くだけで、今日のメニュー', p: '動きの見本つき。全103種目から自動で提案',
+  menu: { t: '今日のメニュー', h: '開くだけで、今日のメニュー', p: '動きの見本つき。全103種目から自動で提案',
     run: async w => { click(w, '[data-act="wk-open"]'); } },
-  set: { h: '動きの見本を見ながら、1セットずつ', p: '休憩タイマーつき。回数は感想から自動で調整',
+  set: { t: '実験', h: '動きの見本を見ながら、1セットずつ', p: '休憩タイマーつき。回数は感想から自動で調整',
     run: async w => { click(w, '[data-act="wk-open"]'); await sleep(500); click(w, '[data-act="wk-start"]'); } },
-  meal: { h: '食事の目安も、毎日わかる', p: 'カロリーとたんぱく質、朝・昼・夜の例まで',
+  meal: { t: '食事', h: '食事の目安も、毎日わかる', p: 'カロリーとたんぱく質、朝・昼・夜の例まで',
     prep: api => { api.toggleMeal('b'); }, // 朝食だけ記録済みにしておく（記録したときの知らせを写さないため、開き直す前に行う）
     run: async w => { click(w, '[data-act="tab"][data-tab="meal"]'); } },
-  log: { h: '続けた分だけ、記録になる', p: '部位ごとのレベル・連続日数・実験の回数',
+  log: { t: '記録', h: '続けた分だけ、記録になる', p: '部位ごとのレベル・連続日数・実験の回数',
     run: async w => { click(w, '[data-act="tab"][data-tab="log"]'); } },
 };
 
 function layout() {
-  const W = innerWidth, H = innerHeight, base = Math.min(W * 0.074, H * 0.036);
+  const W = innerWidth, H = innerHeight, dev = document.getElementById('dev'), f = document.getElementById('app');
+  if (full) return; // 等倍で画面いっぱい（大きさは CSS で決める）
+  const base = Math.min(W * 0.074, H * 0.036);
   const cap = document.querySelector('.cap');
-  cap.style.paddingTop = (H * 0.055) + 'px';
+  cap.style.paddingTop = (H * 0.045) + 'px';
+  document.getElementById('t').style.fontSize = (base * 0.42) + 'px';
   document.getElementById('h').style.fontSize = base + 'px';
   document.getElementById('p').style.fontSize = (base * 0.52) + 'px';
-  const top = cap.getBoundingClientRect().bottom + H * 0.035;
-  const s = Math.min((H - top - H * 0.045) / ih, (W * 0.86) / iw);
-  const dev = document.getElementById('dev'), f = document.getElementById('app');
-  dev.style.marginTop = (H * 0.035) + 'px';
+  document.body.style.setProperty('--g', (W * 0.055) + 'px'); // 方眼のます目
+  const edge = Math.max(2, W * 0.011);                         // 端末のふち
+  const top = cap.getBoundingClientRect().bottom + H * 0.03 + edge;
+  const s = Math.min((H - top - H * 0.04 - edge) / ih, (W * 0.86 - edge * 2) / iw);
+  dev.style.marginTop = (H * 0.03 + edge) + 'px';
   dev.style.width = iw * s + 'px'; dev.style.height = ih * s + 'px';
   dev.style.borderRadius = Math.round(Math.min(iw, ih) * 0.09 * s) + 'px';
+  dev.style.boxShadow = '0 0 0 ' + edge + 'px #1A2540, 0 0 0 ' + (edge + Math.max(1, W * 0.002)) + 'px #5D6A88, 0 ' + (H * 0.03) + 'px ' + (H * 0.05) + 'px ' + (-H * 0.012) + 'px rgba(4,8,16,.75)';
   f.style.width = iw + 'px'; f.style.height = ih + 'px'; f.style.transform = `scale(${s})`;
 }
 
@@ -121,6 +131,7 @@ function freezeMotion(w, api) {
 window.setupScene = async name => {
   const sc = SCENES[name];
   if (!sc) throw new Error('場面の名前が違う: ' + name);
+  document.getElementById('t').textContent = sc.t;
   document.getElementById('h').textContent = sc.h;
   document.getElementById('p').textContent = sc.p;
   layout();
