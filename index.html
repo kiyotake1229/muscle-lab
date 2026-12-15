@@ -53,7 +53,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;background:var(--lab)}
-body{height:100%;margin:0;color:var(--fg);background:var(--lab);font-family:var(--body);font-size:15px;line-height:1.6;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{height:100%;margin:0;color:var(--fg);background:var(--lab);font-family:var(--body);font-size:15px;line-height:1.6;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;line-break:strict}
 [hidden]{display:none!important}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}
 ul,ol{list-style:none}
@@ -266,7 +266,7 @@ a.btn{text-decoration:none}
 .slim-i{width:40px;height:40px;display:grid;place-items:center;flex:none}
 .slim-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .slim-t b{font-family:var(--display);font-size:15.5px;font-feature-settings:"palt"}
-.slim-t small{font-size:12px;color:var(--muted)}
+.slim-t small{font-size:12px;color:var(--muted);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 /* 食事の記録のます（朝・昼・夕・間）。食べたら色がつく */
 .mb{display:flex;gap:3px;flex:none}
 .mb i{width:24px;height:24px;border-radius:3px;display:grid;place-items:center;border:1.5px solid var(--line2);font-family:var(--display);font-style:normal;font-weight:700;font-size:11.5px;line-height:1;color:var(--dim);transition:background .25s,color .25s,border-color .25s}
@@ -313,6 +313,8 @@ a.btn{text-decoration:none}
 .sheet-b{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding-block:14px 24px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .ov.center .sheet-b{padding:22px 20px}
 .cf{display:flex;flex-direction:column;gap:12px;text-align:center}
+/* 確認の文は、句読点のところで折る（語の途中で折らない） */
+.cf .note{word-break:keep-all;overflow-wrap:anywhere}
 .pd{display:flex;flex-direction:column;gap:10px}
 .pd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .pd-lv{font-family:var(--num);font-weight:700;font-size:40px;line-height:.95;color:var(--fg)!important}
