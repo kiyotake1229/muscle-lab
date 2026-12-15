@@ -1,6 +1,7 @@
 # iOS のビルド確認（署名なし）。手元の Mac には Xcode 27 しか入らないため、Xcode 26 でのビルドは GitHub の macOS ランナーで確かめる。
 # npm ci → www/ へコピー → cap sync（pod install）→ xcodebuild が通ることを確かめる。
 # あわせて、App Store のアップロードで見られる申告（プライバシーマニフェスト・暗号化・言語）がアプリに入っていることを確かめる。
+# 対象端末が iPhone だけのままであることも確かめる（iPad を入れて公開すると、あとの更新で外せない。docs #0009）。
 # App Store への申請には使わない（申請は Xcode の Archive で行う。ios-app/岩崎さんへの引き渡し手順.md）。
 #
 # ここでは Xcode 26 で確かめる（ランナーは macos-26 に固定し、既定が 26 でなければ 26 を選び直す）。
@@ -73,7 +74,8 @@ jobs:
 
       - name: Rule check (web app)
         # アプリのルールと、iOS アプリの中だけ動く部分（Capacitor を模した環境）の自動チェック。
-        # サポートページと、起動画面の画像の大きさ（大きすぎると起動のときに真っ黒になる。docs #0008）も確かめる
+        # サポートページと、起動画面の画像の大きさ（大きすぎると起動のときに真っ黒になる。docs #0008）、
+        # プロジェクトの対象端末が iPhone だけであること（docs #0009）も確かめる
         working-directory: .
         run: node tools/check.mjs
 
@@ -138,6 +140,9 @@ jobs:
           # UIScene 対応と最低対応 iOS（どちらかが欠けると、Xcode 27 ではビルドできないか、起動直後に止まる）
           [ "$($PB -c "Print :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName" "$APP/Info.plist")" = "App.SceneDelegate" ] || { echo "::error::UIScene の設定（UIApplicationSceneManifest の SceneDelegate）がありません"; exit 1; }
           [ "$($PB -c "Print :MinimumOSVersion" "$APP/Info.plist")" = "15.0" ] || { echo "::error::最低対応 iOS が 15.0 ではありません"; exit 1; }
+          # iPhone 専用（iPad を対象に入れた版を公開すると、あとの更新で外せない。docs #0009）
+          [ "$($PB -c "Print :UIDeviceFamily" "$APP/Info.plist" | tr -d ' \n')" = "Array{1}" ] || { echo "::error::できたアプリの対象端末（UIDeviceFamily）が iPhone だけではありません。iPad を入れて公開すると外せません"; exit 1; }
+          if $PB -c "Print :UISupportedInterfaceOrientations~ipad" "$APP/Info.plist" >/dev/null 2>&1; then echo "::error::Info.plist に iPad 用の向きの設定（UISupportedInterfaceOrientations~ipad）が残っています"; exit 1; fi
           echo "表示名: $($PB -c "Print :CFBundleDisplayName" "$APP/Info.plist")"
           echo "バージョン: $($PB -c "Print :CFBundleShortVersionString" "$APP/Info.plist")（$($PB -c "Print :CFBundleVersion" "$APP/Info.plist")）"
           echo "同梱した Web 資産:"; ls -1 "$APP/public"

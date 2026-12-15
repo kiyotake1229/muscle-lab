@@ -1,4 +1,4 @@
-// App Store 用のスクリーンショットを作る（見出し入り・5場面 × 5サイズ）
+// App Store 用のスクリーンショットを作る（見出し入り・5場面 × 4サイズ。iPhone 用）
 // 使い方: node tools/make-screenshots.mjs（要 Node.js 22 以降と Google Chrome。ほかに入れるものは無い）
 //         端末や場面をしぼるとき: node tools/make-screenshots.mjs iphone-6.9 home
 // 出力: ios-app/screenshots/<端末>/<番号>-<場面>.jpg
@@ -22,16 +22,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Apple の「スクリーンショットの仕様」（2026-12-14 に確認）での呼び名:
 //   iphone-6.9 = Dynamic Island 搭載 iPhone（大型ディスプレイ）、iphone-6.3 = 同（中型ディスプレイ。1枚以上が必須）、
 //   iphone-6.5 = Face ID 搭載 iPhone（大型ディスプレイ）、iphone-5.5 = ホームボタン搭載 iPhone（大型ディスプレイ）、ipad-13 = 13インチディスプレイ
+// iOS アプリは iPhone 専用にしてある（docs #0009）ので、ipad-13 はふだん作らない（optional）。
+// iPad を対象に足すときだけ、名前を指定して作る: node tools/make-screenshots.mjs ipad-13
 const DEVICES = [
   { name: 'iphone-6.9', w: 440, h: 956, dpr: 3, iw: 440, ih: 956 - 62 - 34 },
   { name: 'iphone-6.3', w: 402, h: 874, dpr: 3, iw: 402, ih: 874 - 62 - 34 },
   { name: 'iphone-6.5', w: 428, h: 926, dpr: 3, iw: 428, ih: 926 - 44 - 34 },
   { name: 'iphone-5.5', w: 414, h: 736, dpr: 3, iw: 414, ih: 736 - 20 },
-  { name: 'ipad-13', w: 1032, h: 1376, dpr: 2, iw: 1032, ih: 1376 - 24 - 20 },
+  { name: 'ipad-13', w: 1032, h: 1376, dpr: 2, iw: 1032, ih: 1376 - 24 - 20, optional: true },
 ];
 const SCENES = ['home', 'menu', 'set', 'meal', 'log'];
 const args = process.argv.slice(2);
-const pickD = DEVICES.filter(d => !args.some(a => DEVICES.some(x => x.name === a)) || args.includes(d.name));
+const namedD = args.filter(a => DEVICES.some(x => x.name === a));
+const pickD = DEVICES.filter(d => namedD.length ? namedD.includes(d.name) : !d.optional);
 const pickS = SCENES.filter(s => !args.some(a => SCENES.includes(a)) || args.includes(s));
 
 // ---- マッスルラボのフォルダを配る小さな Web サーバー ----

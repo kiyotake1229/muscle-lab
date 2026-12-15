@@ -1,8 +1,18 @@
 {
-  "next_no": 9,
-  "total": 8,
-  "generated_at": "2026-12-15T00:14:27.603743",
+  "next_no": 10,
+  "total": 9,
+  "generated_at": "2026-12-15T10:50:13.700447",
   "documents": [
+    {
+      "no": 9,
+      "date": "2026-12-15",
+      "type": "ENH",
+      "category": "IOS",
+      "title": "iPhone専用にする",
+      "filename": "20261215_ENH_0009_IOS_iPhone専用にする.md",
+      "extension": "md",
+      "summary": "iOS アプリの対象の端末を、iPhone と iPad の両方から、**iPhone だけ**に変えた（2026-12-15 に清武が決定）。"
+    },
     {
       "no": 8,
       "date": "2026-12-15",

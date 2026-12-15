@@ -4,14 +4,14 @@
 
 | 項目 | 内容 |
 |---|---|
-| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリは、申請に必要なものをひととおり用意済み**（`ios-app/`。2026-12-14）: Xcode 26.6（GitHub Actions）と Xcode 27.2（手元）でビルドでき、iPhone のシミュレータ（iOS 27.2）で起動から通知の受け取りまで確認済み。サポート・プライバシーポリシーのページ、アプリ内のリンク、App Store 用のスクリーンショット、申請情報の下書きもある。**残っているのは、実機での確認と、署名・アップロード・審査への提出（岩崎さん）**。App Store には未申請 |
+| 状態 | **Web版 初版完成（v1.0.0）・PWA化済み・GitHub Pages で公開中**（ホーム画面に追加してオフラインで使える）。**iOS アプリ（iPhone 専用）は、申請に必要なものをひととおり用意済み**（`ios-app/`。2026-12-14〜15）: Xcode 26.6（GitHub Actions）と Xcode 27.2（手元）でビルドでき、iPhone のシミュレータ（iOS 27.2）で起動から通知の受け取りまで確認済み。サポート・プライバシーポリシーのページ、アプリ内のリンク、App Store 用のスクリーンショット、申請情報の下書きもある。**残っているのは、実機での確認と、署名・アップロード・審査への提出（岩崎さん）**。App Store には未申請 |
 | 一般公開URL（GitHub Pages） | https://kiyotake1229.github.io/muscle-lab/ （2026-11-19 公開。リポジトリ https://github.com/kiyotake1229/muscle-lab 。main に push すると数十秒〜数分で反映） |
 | サポート・プライバシーポリシー | https://kiyotake1229.github.io/muscle-lab/support.html （`support.html`。2026-12-14 公開。App Store 申請のサポートURL・プライバシーポリシーURL。アプリの設定の一番下からも開ける。問い合わせ先は GitHub の Issues） |
 | 開発確認用（Claude Artifact） | https://claude.ai/artifact/432oUJhnLEvRjkd4Y1PGbL （清武のアカウントで開く。2026-11-19 公開） |
 | 本体 | `index.html`（約190KB・約2,500行。画面・ルール・分身の絵まですべて1ファイル。Web 版と iOS アプリで同じファイルを使う） |
 | 通信 | なし（外部のファイル・フォントも読まない）。設定の一番下の「サポート・プライバシーポリシー」を押したときだけ、ブラウザでサポートのページが開く（アプリのデータは送らない） |
 | データ | 端末内のみ（localStorage のキー `musclelab.v1`。iOS アプリの中では、同じ内容を端末の保存領域 UserDefaults にも控えとして書く）。外部には送らない |
-| iOS アプリ | `ios-app/`（Capacitor 7。Bundle ID `work.ltv.musclelab`、バージョン 1.0.0）。岩崎さん向けの手順は [ios-app/岩崎さんへの引き渡し手順.md](ios-app/岩崎さんへの引き渡し手順.md) |
+| iOS アプリ | `ios-app/`（Capacitor 7。Bundle ID `work.ltv.musclelab`、バージョン 1.0.0。**iPhone 専用**。#0009）。岩崎さん向けの手順は [ios-app/岩崎さんへの引き渡し手順.md](ios-app/岩崎さんへの引き渡し手順.md) |
 
 ---
 
@@ -69,7 +69,7 @@
     package.json / package-lock.json / capacitor.config.json
     sync-web.sh       index.html とアイコンを www/ にコピーする
     assets/           アイコン（1024px）と起動画面（2732px）の元画像
-    screenshots/      App Store 用のスクリーンショット（5場面 × 5サイズ。tools/make-screenshots.mjs が作る）
+    screenshots/      App Store 用のスクリーンショット（5場面 × 4サイズ。iPhone 用。tools/make-screenshots.mjs が作る）
     ios/              Xcode のプロジェクト（開くのは ios/App/App.xcworkspace）
     www/              同梱する Web 資産（sync-web.sh が作る。git には入れない）
   .github/workflows/ios-build.yml   iOS のビルド確認（GitHub Actions。Xcode 26・署名なし）
@@ -93,7 +93,7 @@ python3 -m http.server 8821 --bind 127.0.0.1
 node tools/check.mjs
 ```
 
-画面を使わずに、メニュー作り・回復・レベル・食事の目安・研究発表を、設定の全組み合わせ（135通り × 77日ぶん）で確かめる。最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。2026-11-19 に実行して PASS 207,906 項目（うち 50 項目が iOS アプリ向け）。項目数は実行する日によって少し変わる（その日のメニューが日付で決まるため。2026-11-20 は 207,762 項目）。見るのは、失敗（FAIL）が 0 件であること。あわせて、サポートページ（`support.html`）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる（#0006 で 17 項目を追加。2026-12-14 は PASS 207,791 項目・FAIL 0）。iOS の起動画面の画像が大きすぎないことも確かめる（#0008 で 8 項目を追加。2026-12-15 は PASS 207,559 項目・FAIL 0）。
+画面を使わずに、メニュー作り・回復・レベル・食事の目安・研究発表を、設定の全組み合わせ（135通り × 77日ぶん）で確かめる。最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。2026-11-19 に実行して PASS 207,906 項目（うち 50 項目が iOS アプリ向け）。項目数は実行する日によって少し変わる（その日のメニューが日付で決まるため。2026-11-20 は 207,762 項目）。見るのは、失敗（FAIL）が 0 件であること。あわせて、サポートページ（`support.html`）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる（#0006 で 17 項目を追加。2026-12-14 は PASS 207,791 項目・FAIL 0）。iOS の起動画面の画像が大きすぎないことも確かめる（#0008 で 8 項目を追加。2026-12-15 は PASS 207,559 項目・FAIL 0）。iOS アプリの対象の端末が iPhone だけのままであることも確かめる（#0009 で 5 項目を追加。2026-12-15 は PASS 207,564 項目・FAIL 0）。
 
 確認が済んだら、docs を1本書いて `git add` → `git commit`（メッセージは `[#連番] 内容`）→ `git push`。GitHub Pages には自動で反映される。
 
@@ -124,6 +124,7 @@ npm run sync     # index.html を同梱し直し、pod install まで行う
 - Xcode は 26 でも 27 でもよい。UIScene に対応済み（`SceneDelegate.swift` と `Info.plist` の `UIApplicationSceneManifest`。#0005）で、最低対応 iOS は 15.0
 - アイコンや起動画面を変えるときは、`icon.svg` を直して `bash tools/make-icons.sh` → `ios-app/` で `npm run icons`。`npm run icons` は最後に、起動画面の画像を 2048×2048 に縮める（2732×2732 のままだと、iOS 27 で起動のときに真っ黒になる。#0008）。`npx @capacitor/assets generate` を直接実行しない
 - シミュレータで起動画面まで確かめるときは、`CODE_SIGNING_ALLOWED=NO` を付けずにビルドする（署名なしのアプリでは、iOS が起動画面を作らない。#0008）
+- **iPhone 専用**（#0009）。プロジェクトの対象の端末は iPhone だけにしてある。iPad を入れた版を公開すると、あとの更新で外せないので、Xcode で iPad を足さない。`ios/` を `npx cap add ios` で作り直すと iPhone と iPad の両方に戻る（`node tools/check.mjs` と GitHub Actions のビルド確認が、失敗して知らせる）
 - `ios/App/App/Info.plist`（言語 `ja`・暗号化の申告・縦向き固定・ステータスバーと外観）と `PrivacyInfo.xcprivacy`（プライバシーマニフェスト）は手で入れてある。`ios/` を作り直すときは #0004 の手順で入れ直す
 
 ## Claude Artifact に載せる
@@ -144,6 +145,7 @@ bash tools/make-artifact.sh 出力先.html
 - サポート・プライバシーポリシーのページと、計算式の出典: [docs/20261214_NEW_0006_ALL_サポートページとアプリ内リンク・計算式の出典.md](docs/20261214_NEW_0006_ALL_サポートページとアプリ内リンク・計算式の出典.md)
 - App Store 用のスクリーンショット: [docs/20261214_NEW_0007_IOS_AppStore用スクリーンショット.md](docs/20261214_NEW_0007_IOS_AppStore用スクリーンショット.md)
 - 起動のときに画面が真っ黒になる不具合の修正（起動画面の画像の大きさ）: [docs/20261215_BUG_0008_IOS_起動画面が真っ黒になる不具合.md](docs/20261215_BUG_0008_IOS_起動画面が真っ黒になる不具合.md)
+- iPhone 専用にする（対象の端末から iPad を外す）: [docs/20261215_ENH_0009_IOS_iPhone専用にする.md](docs/20261215_ENH_0009_IOS_iPhone専用にする.md)
 - 変更したら1件ごとに文書を足して `bash docs/manager/generate_docs_json.sh` を実行する
 
 ## 残作業
@@ -159,11 +161,12 @@ bash tools/make-artifact.sh 出力先.html
 - [x] この変更（#0004）のコミットと push — 2026-11-20（コミット `0c0f5cf`。公開中の Web 版も新しい本体に入れ替わり、内蔵ブラウザで動作を確認済み）
 - [x] iOS のビルド確認（GitHub Actions）— 2026-11-20 に成功（[実行 44551088212](https://github.com/kiyotake1229/muscle-lab/actions/runs/44551088212)。Xcode 26.6。シミュレータ向け Debug と実機向け Release の署名なしビルド、できたアプリに入った申告の点検まで）。UIScene 対応（#0005）のあとも成功（2026-12-14。[実行 49311895525](https://github.com/kiyotake1229/muscle-lab/actions/runs/49311895525)）。起動画面の修正（#0008）のあとも成功（2026-12-15。[実行 49316820869](https://github.com/kiyotake1229/muscle-lab/actions/runs/49316820869)）
 - [x] iOS のシミュレータでの確認 — 2026-12-14（#0005。Xcode 27.2 でビルドし、iPhone 17・iOS 27.2 で、起動・はじめての設定・実験・食事・設定・通知の許可と予約と受け取り・控えからの復元まで）
-- [ ] iOS の実機での確認（起動画面、振動、通知の音、ロック画面での通知の見え方、iPad での表示、署名をつけたビルド）。岩崎さんのビルド時に見てもらう
+- [ ] iOS の実機での確認（起動画面、振動、通知の音、ロック画面での通知の見え方、署名をつけたビルド）。岩崎さんのビルド時に見てもらう。iPad に入れたときの表示（iPhone 用の表示のまま出る）も未確認
 - [x] サポートとプライバシーポリシーのページ（`support.html`）と、アプリの設定からそのページを開くリンク — 2026-12-14（#0006。審査ガイドライン 1.5 と 5.1.1。問い合わせ先は GitHub の Issues。メールアドレスは載せていない）
 - [x] 食事の目安の「計算のしかた」に、基礎代謝の式の出典を載せる — 2026-12-14（#0006。審査ガイドライン 1.4.1）
-- [x] App Store 用のスクリーンショット — 2026-12-14（#0007。5場面 × 5サイズの 25枚。`ios-app/screenshots/`）
+- [x] App Store 用のスクリーンショット — 2026-12-14（#0007。`ios-app/screenshots/`。iPhone 専用にした #0009 で iPad 用の5枚を外し、いまは 5場面 × 4サイズの 20枚）
 - [x] 起動のときに画面が真っ黒になる不具合の修正 — 2026-12-15（#0008。起動画面の画像を 2048×2048 に。シミュレータでフラスコの絵が出ることを確認）
+- [x] iPhone 専用にする — 2026-12-15（#0009。清武の判断。iPad を入れて公開すると、あとから外せないため、最初は iPhone だけにした。自動チェックとビルド確認に点検を足した）
 - [ ] iPhone Duo（折りたたみの iPhone）での表示の確認と、iPhone Duo 用のスクリーンショット（Apple の資料では、2027年4月から、iOS 27.1 以降の SDK でビルドするアプリに必須。それより前に申請するなら不要）
 - [ ] App Store 申請（岩崎さん。年齢制限は 9+ になる。手順と下書きは `ios-app/岩崎さんへの引き渡し手順.md`）
 
@@ -179,4 +182,5 @@ bash tools/make-artifact.sh 出力先.html
 - 分身の着せ替え（ランクの報酬を増やす）
 - 分身の画像を共有する
 - iOS アプリ: 起動画面を、アプリの表示が整うまで残す（いまは、起動画面のあとに無地の紺の画面が 0.5秒前後はさまる。`@capacitor/splash-screen` を入れると、なめらかにつながる。#0008）
-- iOS アプリ: iPad 向けの配置（いまは画面の中央に iPhone と同じ幅で出る。対象から外すことも選べるが、外せるのは最初の公開の前だけ。手順書の4章）と、iPhone Duo（折りたたみ）での表示の確認
+- iOS アプリ: iPad への対応（いまは iPhone 専用。あとから足すことはできるが、足して公開すると外せない。足すときは iPad 向けの画面を作る。手順は #0009）
+- iOS アプリ: iPhone Duo（折りたたみ）での表示の確認

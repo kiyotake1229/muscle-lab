@@ -10,6 +10,8 @@
 
 App Store の申請に使うスクリーンショットを、見出し入りで 25枚（5場面 × 5サイズ）作った。作るためのスクリプト（`tools/make-screenshots.mjs`）と台紙（`tools/screenshot-frame.html`）も入れてあり、アプリの見た目を変えたあとに同じ手順で作り直せる。アプリ本体は変えていない。これで、申請の前に足りなかったもの（#0004 で挙げた、サポートページ・アプリ内リンク・スクリーンショット）がそろった。
 
+> **追記（2026-12-15・#0009）**: iOS アプリを iPhone 専用にしたので、iPad 用の5枚（`ios-app/screenshots/ipad-13/`）は外した。いまあるのは iPhone 用の 5場面 × 4サイズ（20枚）。`node tools/make-screenshots.mjs` も、ふだんは iPhone 用の4サイズだけを作る（iPad 用は `node tools/make-screenshots.mjs ipad-13` と名前を指定したときだけ）。下の本文は、作った時点（5サイズ・25枚）のまま残してある
+
 ## 対象ファイル
 
 パスは `マッスルラボ/` からの相対パス。

@@ -5,6 +5,7 @@
 // 最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。
 // あわせて、サポートページ（support.html）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる。
 // iOS の起動画面の画像が、iOS の上限に収まる大きさであることも確かめる。
+// iOS アプリの対象端末が iPhone だけのままであることも確かめる（iPad を入れて公開すると、あとから外せない）。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -396,6 +397,24 @@ function startNative(n, profile) {
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, '..', 'ios-app', 'package.json'), 'utf8'));
   ok(/sips -Z 2048 ios\/App\/App\/Assets\.xcassets\/Splash\.imageset\/\*\.png/.test((pkg.scripts || {}).icons || ''), 'ios-app/package.json の icons に、起動画面の画像を 2048px に縮める手順（sips -Z 2048）が無い');
+}
+
+// ---- 8. iOS アプリが iPhone 専用のままであること（docs #0009） ----
+// iPad を対象に入れた版を公開すると、あとの更新で iPad を外せない（対応する端末を減らす更新は、App Store にアップロードできない）。
+// `npx cap add ios` でプロジェクトを作り直すと iPhone と iPad の両方（"1,2"）に戻るので、気づかずに公開しないよう、ここで止める。
+// iPad を足すと決めたときは、この8番を直す（手順は docs #0009）。
+{
+  const iosDir = path.join(dir, '..', 'ios-app', 'ios', 'App');
+  const pbx = fs.readFileSync(path.join(iosDir, 'App.xcodeproj', 'project.pbxproj'), 'utf8');
+  const fams = [...pbx.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map(x => x[1].replace(/"/g, '').trim());
+  ok(fams.length === 2, `プロジェクトの対象端末の設定（TARGETED_DEVICE_FAMILY）が 2か所ではない（${fams.length}か所）`);
+  ok(fams.length > 0 && fams.every(f => f === '1'), `iOS アプリの対象端末が iPhone だけではない（TARGETED_DEVICE_FAMILY = ${fams.join(' / ')}。iPhone 専用は 1。iPad を入れて公開すると外せない）`);
+  const plist = fs.readFileSync(path.join(iosDir, 'App', 'Info.plist'), 'utf8');
+  ok(!plist.includes('UISupportedInterfaceOrientations~ipad'), 'Info.plist に iPad 用の向きの設定（UISupportedInterfaceOrientations~ipad）が残っている');
+  const om = plist.match(/<key>UISupportedInterfaceOrientations<\/key>\s*<array>([\s\S]*?)<\/array>/);
+  const ori = om ? [...om[1].matchAll(/<string>([^<]+)<\/string>/g)].map(x => x[1]) : [];
+  ok(ori.length === 1 && ori[0] === 'UIInterfaceOrientationPortrait', `Info.plist の向きが縦向き固定ではない（${ori.join(' / ') || '設定なし'}）`);
+  ok(!fs.existsSync(path.join(dir, '..', 'ios-app', 'screenshots', 'ipad-13')), 'ios-app/screenshots/ に iPad 用の画像（ipad-13）が残っている（iPhone 専用なので、App Store には入れない）');
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);
