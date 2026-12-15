@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マッスルラボ 動きの見本の一覧（確認用）</title>
+<!--
+  全103種目の「動きの見本」を一覧で見るための確認用ページ。アプリ本体には含まれない。
+  使い方: プレビュー用のサーバーを立てて http://localhost:8821/tools/motion-gallery.html を開く。
+    ?part=chest   部位でしぼる（chest back legs abs shoulders arms）
+    ?id=c_push    1種目だけ大きく見る（?id=c_push,c_wide のように、いくつか並べてもよい）
+    ?still=1      動かさずに、姿勢ごとの止め絵だけを並べる（スクリーンショットで見比べる用）
+    ?strip=6      動きの1周を6コマに分けて並べる（姿勢と姿勢のあいだが自然かを見る）
+    ?compact=1    説明の文を隠して、つめて並べる
+    ?grid=1       10マスごとの目盛りを出す（姿勢の数字を直すとき用。マス目の全体を描く）
+    ?full=1       映す範囲をしぼらず、マス目の全体を描く
+    ?from=24&n=12 一覧の 24 番目から 12 種目だけ出す
+  しくみ: 同じフォルダの index.html を見えない枠の中で開き、確認用の入口（?debug=1 の __mlab）から
+  動きのデータと描く関数を借りて描く。データを直したら、このページを読み込み直すだけでよい。
+-->
+<style>
+:root{--mint:#58F0B8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#080D18;color:#EAF1FF;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+h1{font-size:15px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+nav a{padding:3px 10px;border-radius:999px;border:1px solid rgba(150,180,255,.24);color:#93A0BD;text-decoration:none;font-size:12px}
+nav a.on{color:#04231A;background:var(--mint);border-color:var(--mint)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,300px),1fr));gap:10px}
+.card{padding:8px 10px 10px;border-radius:14px;background:#131C30;border:1px solid rgba(150,180,255,.13)}
+.card h2{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:12.5px;font-weight:700}
+.card h2 small{color:#5D6A88;font:11px ui-monospace,Menlo,monospace}
+.row{display:flex;gap:6px}
+.cell{flex:1;min-width:0;aspect-ratio:1;border-radius:10px;background:#0E1525;position:relative}
+.cell em{position:absolute;left:5px;top:3px;font:10px ui-monospace,Menlo,monospace;color:#5D6A88;font-style:normal}
+.cell.live{outline:1px solid rgba(88,240,184,.35)}
+.card p{margin:6px 0 0;font-size:11.5px;color:#93A0BD}
+body.grid10 .cell{background-image:linear-gradient(rgba(150,180,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,180,255,.07) 1px,transparent 1px);background-size:10% 10%}
+#app-frame{position:absolute;left:-9999px;top:0;width:390px;height:800px;visibility:hidden;border:0}
+#msg{color:#FFB95C}
+body.compact{padding:6px}
+body.compact h1,body.compact nav{display:none}
+body.compact #grid{gap:6px}
+body.compact .card{padding:5px 7px 7px}
+body.compact .card p{display:none}
+body.compact .card h2{margin-bottom:3px;font-size:11.5px}
+</style>
+</head>
+<body>
+<h1>動きの見本の一覧（確認用） <span id="msg">読み込み中…</span></h1>
+<nav id="nav"></nav>
+<div id="grid"></div>
+<iframe id="app-frame" src="../index.html?debug=1" title="アプリ本体（データを借りるだけ）"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const frame = document.getElementById('app-frame');
+const still = q.get('still') === '1';
+const strip = Number(q.get('strip') || 0); // コマ送りの枚数
+const full = q.get('grid') === '1' || q.get('full') === '1'; // マス目の全体を描く（アプリでは、動きが入る範囲だけを大きく映す）
+if (q.get('grid') === '1') document.body.classList.add('grid10');
+if (q.get('compact') === '1') { document.body.classList.add('compact'); document.documentElement.style.setProperty('--w', q.get('w') || '250px'); }
+function waitApi() {
+  return new Promise((res, rej) => {
+    let n = 0;
+    const t = setInterval(() => {
+      let a = null;
+      try { a = frame.contentWindow.__mlab; } catch (e) { clearInterval(t); rej(e); return; }
+      if (a && a.MV) { clearInterval(t); res(a); }
+      else if (++n > 200) { clearInterval(t); rej(new Error('アプリの確認用の入口（__mlab）が見つかりません')); }
+    }, 50);
+  });
+}
+waitApi().then(api => {
+  // アプリの見た目の指定のうち、動きの図に関するものだけを借りる
+  const css = [];
+  for (const sh of frame.contentDocument.styleSheets) for (const r of sh.cssRules) if (r.selectorText && r.selectorText.includes('.mv')) css.push(r.cssText);
+  const st = document.createElement('style'); st.textContent = css.join('\n'); document.head.appendChild(st);
+  const part = q.get('part'), id = q.get('id');
+  const nav = document.getElementById('nav');
+  const link = (label, href, on) => `<a href="${href}"${on ? ' class="on"' : ''}>${label}</a>`;
+  const keep = (still ? '&still=1' : '') + (q.get('grid') === '1' ? '&grid=1' : '');
+  nav.innerHTML = link('すべて', '?' + keep.slice(1), !part && !id) + api.PARTS.map(p => link(p.name, '?part=' + p.id + keep, part === p.id)).join('')
+    + link(still ? '動かす' : '止め絵だけ', '?' + (part ? 'part=' + part + '&' : '') + (still ? '' : 'still=1') + (q.get('grid') === '1' ? '&grid=1' : ''), false);
+  const ids = id ? id.split(',') : null;
+  let list = api.EX.filter(e => (!part || e.part === part) && (!ids || ids.includes(e.id)));
+  if (q.get('from') || q.get('n')) { const a = Number(q.get('from') || 0); list = list.slice(a, a + Number(q.get('n') || 12)); }
+  if (ids && ids.length === 1) document.documentElement.style.setProperty('--w', '900px');
+  const grid = document.getElementById('grid');
+  const live = [];
+  grid.innerHTML = list.map(e => {
+    const c = api.mvGet(e.id);
+    if (!c) return `<div class="card"><h2>${e.name}<small>${e.id}</small></h2><p>動きのデータがありません</p></div>`;
+    // コマ送り: 動きの1周を strip 個に分けて、その時刻の絵を並べる（姿勢と姿勢のあいだが自然かを見る）
+    const shot = (label, J) => { const svg = api.moveSVG(e, { k: 0, full }); const a = svg.lastIndexOf('<g>'); return `<div class="cell"><em>${label}</em>${svg.slice(0, a)}<g>${api.mvDraw(c, J)}</g></svg></div>`; };
+    const cells = strip
+      ? Array.from({ length: strip }, (_, i) => shot((c.T * i / strip / 1000).toFixed(1), api.mvFrame(c, c.T * i / strip + 0.01))).join('')
+      : c.K.map((K, i) => `<div class="cell"><em>${i}</em>${api.moveSVG(e, { k: i, full })}</div>`).join('')
+      + (still ? '' : `<div class="cell live" data-id="${e.id}"><em>動き</em>${api.moveSVG(e, { k: 0, full })}</div>`);
+    return `<div class="card"><h2>${e.name}<small>${e.id}・${c.v === 'f' ? '正面' : '横'}・${(c.T / 1000).toFixed(1)}秒</small></h2><div class="row">${cells}</div><p>${e.how}</p></div>`;
+  }).join('');
+  document.querySelectorAll('.cell.live').forEach(el => live.push({ g: el.querySelector('svg').lastElementChild, c: api.mvGet(el.dataset.id) }));
+  document.getElementById('msg').textContent = `${list.length} 種目`;
+  let last = 0;
+  const tick = ts => { if (ts - last >= 30) { last = ts; for (const x of live) x.g.innerHTML = api.mvDraw(x.c, api.mvFrame(x.c, ts)); } requestAnimationFrame(tick); };
+  if (live.length) requestAnimationFrame(tick);
+}).catch(e => { document.getElementById('msg').textContent = 'エラー: ' + e.message; });
+</script>
+</body>
+</html>

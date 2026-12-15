@@ -200,9 +200,11 @@ a.btn{text-decoration:none}
 .est{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .est .ic{width:15px;height:15px}
 .exl{display:flex;flex-direction:column}
-.exl li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.exl li{border-top:1px solid var(--line);font-size:14px}
 .exl li:first-child{border-top:0}
-.exl li span{min-width:0}
+.exl-b{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 0;text-align:left;transition:color .2s}
+.exl-b span{flex:1;min-width:0}
+.exl-b .chev{width:14px;height:14px;flex:none;align-self:center;color:var(--dim)}
 .exl em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .gains{display:flex;flex-wrap:wrap;gap:6px}
 .gain{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px}
@@ -259,6 +261,8 @@ a.btn{text-decoration:none}
 .exrow.is-ban .exrow-n{text-decoration:line-through;color:var(--dim)}
 .cnt{font-family:var(--mono);font-size:11px;color:var(--mint)}
 .exd{display:flex;flex-direction:column;gap:12px}
+.exd-mv{position:relative;height:172px;padding:6px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.exd-cap{position:absolute;left:12px;top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
 .exd-top{display:flex;gap:16px;align-items:center}
 .exd-top .fig{width:104px;height:auto;flex:none}
 .exd-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -271,6 +275,30 @@ a.btn{text-decoration:none}
 .how{font-size:14.5px;line-height:1.75}
 .tip{display:flex;gap:8px;padding:10px 12px;border-radius:13px;background:rgba(92,201,255,.08);color:#BFE6FF;font-size:13px}
 .tip .ic{width:17px;height:17px;margin-top:2px}
+.mv{display:block;width:100%;height:100%}
+.mv line,.mv path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mv-fl{stroke:rgba(150,180,255,.26);stroke-width:1.2}
+.mv-p{fill:rgba(150,180,255,.12);stroke:rgba(150,180,255,.36);stroke-width:1}
+.mv-pl{stroke:rgba(150,180,255,.36)}
+.mv-pc{fill:#9FB0D8}
+.mv-f{stroke:#4B5A80}
+.mv-n{stroke:#B4C1E4}
+.mv-t{stroke:#8494BE}
+.mv .mv-tf{fill:#8494BE;stroke:#8494BE;stroke-width:6}
+.mv-fd{fill:#4B5A80}
+.mv-nd{fill:#B4C1E4}
+.mv-hd{fill:#D3DBF3}
+.mv .mv-lf{fill:var(--mint);stroke:none}
+.mv-ey{fill:#1B2440}
+.mv .mv-h{stroke:var(--pc)}
+.mv .mv-f.mv-h{opacity:.55}
+.mv-hf{fill:var(--pc)}
+.mv-w{stroke:#EEF2FC}
+.mv-wf{fill:#EEF2FC}
+.mv-wi{fill:#66769F}
+.mv-pt{fill:rgba(238,242,252,.1);stroke:#EEF2FC;stroke-width:1.8}
+.mv-c{stroke:#EEF2FC;opacity:.62}
+.mv-gh{opacity:.3}
 .rk-top{display:flex;align-items:center;gap:14px}
 .rk-big{width:64px;height:64px;flex:none}
 .sws{display:flex;flex-wrap:wrap;gap:10px}
@@ -434,13 +462,34 @@ a.btn{text-decoration:none}
 .wl{display:flex;flex-direction:column;gap:8px}
 .wl-i{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
 .wl-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px}
-.wl-main>i{width:6px;height:36px;border-radius:6px;flex:none}
+.wl-mv{width:74px;height:74px;flex:none;align-self:flex-start;padding:3px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
 .wl-t{display:flex;flex-direction:column;min-width:0}
 .wl-t b{font-family:var(--display);font-size:15.5px}
-.wl-t small{font-size:12px;color:var(--muted)}
+.wl-t small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.wl-t small i{width:7px;height:7px;border-radius:50%;flex:none}
+.wl-how{margin-top:5px;font-size:12px;line-height:1.6;color:#B3BED8}
+.how-c{display:flex;align-items:center;gap:8px;width:100%;max-width:400px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:left;transition:border-color .2s,transform .12s}
+.how-c:active{transform:scale(.985)}
+.how-c-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.6}
+.how-c-t small{display:flex;gap:6px;font-size:12px;line-height:1.55;color:#BFE6FF}
+.how-c-t small .ic{width:15px;height:15px;flex:none;margin-top:2px}
+.how-c .chev{width:16px;height:16px;flex:none;color:var(--dim)}
+.tip-l{display:flex;gap:6px;max-width:340px;padding:8px 12px;border-radius:13px;background:rgba(92,201,255,.08);color:#BFE6FF;font-size:12.5px;line-height:1.55;text-align:left}
+.tip-l .ic{width:15px;height:15px;flex:none;margin-top:2px}
+.nx-c{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:left;transition:border-color .2s,transform .12s}
+.nx-c:active{transform:scale(.985)}
+.nx-mv{width:108px;height:108px;flex:none;padding:4px;border-radius:14px;background:var(--bg)}
+.nx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.6;color:#C9D2E8}
+.nx-t small{display:flex;gap:6px;font-size:12px;line-height:1.55;color:#BFE6FF}
+.nx-t small .ic{width:15px;height:15px;flex:none;margin-top:2px}
 .wk-foot{display:flex;flex-direction:column;gap:6px}
-.wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-y:auto}
-.wk-fig{height:min(26vh,190px);min-height:90px;flex:0 1 auto}
+.wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;overflow-y:auto}
+/* 中身を上下の中央に置く。画面に入りきらないときは、上から順に見えてスクロールできる（justify-content:center だと上が切れる） */
+.wk-mid>:first-child{margin-top:auto}
+.wk-mid>:last-child{margin-bottom:auto}
+.wk-fig{height:min(30vh,236px);min-height:96px;aspect-ratio:1;flex:0 1 auto}
+/* 動きの図のうしろに、鍛える部位の色をうっすら敷く（color-mix が使えない端末では、青みの光にする） */
+.wk-fig .mv{border-radius:50%;background:radial-gradient(closest-side,rgba(150,180,255,.1),transparent 76%);background:radial-gradient(closest-side,color-mix(in srgb,var(--pc) 15%,transparent),transparent 76%)}
 .wk-fig .fig{height:100%;width:auto}
 .wk-name{font-family:var(--display);font-weight:800;font-size:25px;line-height:1.3;text-wrap:balance}
 .wk-set{font-family:var(--mono);font-size:13px;color:var(--muted)}
@@ -458,6 +507,7 @@ a.btn{text-decoration:none}
 .wk-kg{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .wk-kg b{min-width:76px;color:var(--fg);font-family:var(--mono);font-size:15px}
 .timer{position:relative;width:min(58vw,230px);max-width:100%;aspect-ratio:1}
+.timer.sm{width:min(44vw,172px)}
 .timer svg{width:100%;height:100%}
 .tm-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:10}
 .tm-v{fill:none;stroke:var(--amber);stroke-width:10;stroke-linecap:round;transition:stroke-dasharray .2s linear}
@@ -500,15 +550,19 @@ a.btn{text-decoration:none}
 
 @media(hover:hover){
   .btn.pri:hover,.btn.amber:hover{filter:brightness(1.07)}
-  .btn.sec:hover,.icobtn:hover,.opt:hover,.feel:hover,.slim:hover,.week:hover,.wl-i:hover{border-color:var(--mint)}
+  .btn.sec:hover,.icobtn:hover,.opt:hover,.feel:hover,.slim:hover,.week:hover,.wl-i:hover,.how-c:hover,.nx-c:hover{border-color:var(--mint)}
   .icobtn:hover,.btn.ghost:hover,.tab:hover{color:var(--fg)}
   .tab[aria-selected="true"]:hover{color:var(--ink)}
   .chip:hover .chip-bg{stroke:var(--mint);fill:rgba(26,37,64,.96)}
-  .exrow:hover .exrow-n{color:var(--mint)}
+  .exrow:hover .exrow-n,.exl-b:hover span{color:var(--mint)}
   .sw:not(:disabled):hover{transform:scale(1.08)}
 }
 @media(max-height:640px){
-  .wk-fig{height:104px}
+  .wk-mid{gap:7px}
+  .wk-fig{height:100px}
+  .nx-mv{width:84px;height:84px}
+  .how-c-t{font-size:12px}
+  .how-c-t small{font-size:11.5px}
   .wk-num b{font-size:54px}
   .wk-name{font-size:21px}
 }
@@ -1462,6 +1516,378 @@ function figureSVG(e,cls){
   return '<svg class="fig'+(cls?' '+cls:'')+'" viewBox="-66 -12 132 214" role="img" aria-label="効く部位: '+PART[e.part].name+'">'+avatarSVG(growthAll(),{mono:true,hi}).svg+'</svg>';
 }
 
+/* ---------- 3b. 動きの見本（種目ごとのアニメーション） ---------- */
+// 人形を、横から（v:'s'。右向き）か正面から（v:'f'）描く。姿勢（k）をいくつか決めておき、そのあいだをなめらかにつないで動かす。
+// マス目は 100×100、床は y=92。姿勢の書き方:
+//   p 骨盤の位置 / t 体の傾き（0=まっすぐ、90=前に水平、-90=後ろに水平） / hd 頭の傾き
+//   h 手の位置（そこへ届くように、ひじが自動で曲がる。'head' 'chest' 'hip' 'sh' は体のその場所）
+//   ha 腕の向き [上腕, 前腕]（0=下、90=前、180=上）。h より優先
+//   f 足首の位置 / fa 脚の向き [もも, すね] / ft 足先の向き（0=前、90=下）
+//   eb・kb ひじ・ひざを出す向き（f前 b後ろ u上 d下 o外 i内）
+//   ts・as・ls 体・腕・脚の見かけの長さ（奥行きの方向へ倒れているときに短くする） / hs 頭の位置 / su 肩をすくめる量
+//   横からの絵で左右が違うときは [手前, 奥]、正面の絵では [左, 右]。正面の絵で1つだけ書くと左右対称になる
+//   2つ目以降の姿勢は、1つ目との違いだけを書く
+// 種目ごとの指定: seq 姿勢をたどる順 / d [動く時間, 止まる時間, …]（ミリ秒） / pr 動かない道具（b箱 l線 c丸） /
+//   hp 手に持つ道具（db ダンベル、db1 ダンベル1つ、bb バーベル、bar バー、grip 取っ手） / cb ケーブルの出どころ /
+//   nl 脚を描かない / bk 後ろ姿 / nf 床を描かない / like ほかの種目と同じ動き（ko は1つ目の姿勢への上書き）
+const MVD={T:21,A:11.5,L:16,NK:9.5,FT:5.5,SW:8.5,HW:4.8};
+const MV_BENCH=[['b',22,72,46,5],['l',28,77,28,92,2],['l',62,77,62,92,2]];
+const MV_MAT=[['b',27,5,46,90]];
+const MV={
+ // 胸
+ c_knee:{k:[{p:[50.6,79.2],t:56,h:[69,89.5],f:[22.7,81.7],ft:200,kb:'d'},{p:[53.2,86.2],t:82.7,hd:-12}]},
+ c_incl:{k:[{p:[40,64.6],t:46.9,h:[66,69.5],f:[16.6,86.5],ft:80,kb:'d'},{p:[45.7,73.2],t:65.4,hd:-10}],pr:[['b',62,72,26,20]]},
+ c_push:{k:[{p:[46.4,75],t:69,h:[67,89.5],f:[16.6,86.5],ft:80,kb:'d'},{p:[48.5,84.7],t:86.7,hd:-12}]},
+ c_wide:{v:'f',nl:1,k:[{p:[50,72.2],ts:.15,h:[66,89.5],eb:'ou'},{p:[50,86.6]}]},
+ c_decl:{k:[{p:[48.9,67.1],t:91.1,h:[70.5,89.5],f:[17,66.5],ft:80,kb:'d'},{p:[47.2,76.7],t:108.7,hd:-20}],pr:[['b',4,72,24,20]]},
+ c_slow:{like:'c_push',d:[3000,1000,3000,500]},
+ c_archer:{v:'f',nl:1,k:[{p:[50,72.6],ts:.15,h:[[32,89.5],[68,89.5]],eb:'ou'},{p:[59,85.6]},{p:[41,85.6]}],seq:[0,1,0,2],d:[900,300]},
+ c_dfloor:{k:[{p:[55,86],t:-90,h:[45,73],f:[76,89.2],eb:'fd',kb:'u'},{h:[38.5,63.8]}],hp:'db'},
+ c_dfly:{v:'f',nf:1,k:[{p:[50,56],h:[52,36],as:.42,f:[54.5,87.5],eb:'d'},{h:[80.6,37.5],as:1}],hp:'db',hpa:'o',pr:MV_MAT},
+ c_dpull:{k:[{p:[55,86],t:-90,ha:[168,182],f:[76,89.2],kb:'u'},{ha:[258,274]}],hp:'db1',hpa:'arm'},
+ c_dsqz:{k:[{p:[55,86],t:-90,h:[40,73.5],f:[76,89.2],eb:'fd',kb:'u'},{h:[37,63.6]}],hp:'db',hpa:0},
+ c_mpress:{k:[{p:[42,73],t:-4,h:[53,56.5],f:[59,89.2],eb:'d',kb:'u'},{h:[63,55]}],hp:'grip',pr:[['b',33,78,20,4],['l',34.5,50,36.5,78,4],['l',43,82,43,92,2]]},
+ c_pec:{v:'f',k:[{p:[50,73],h:[79,53],f:[56.5,89.2],ls:.55,eb:'d',kb:'o'},{h:[52,55],as:.55}],hp:'grip',pr:[['b',43,42,14,36],['b',40,78,20,4]]},
+ c_bench:{k:[{p:[58,66.5],t:-90,h:[41,58],f:[74,89.2],eb:'fd',kb:'u'},{h:[39.5,44]}],hp:'bb',pr:MV_BENCH},
+ c_incdb:{k:[{p:[50,76],t:-55,h:[37,55],f:[70,89.2],eb:'fd',kb:'u'},{h:[35,41.3]}],hp:'db',pr:[['l',47,81.8,22,64.3,4.5],['b',45,81,16,4],['l',53,85,53,92,2]]},
+ c_cable:{v:'f',k:[{p:[50,57.6],ha:[115,104],f:[55.5,89.2]},{ha:[-12,-22]}],hp:'grip',cb:[[10,22],[90,22]],pr:[['l',10,18,10,92,2],['l',90,18,90,92,2]]},
+ c_dips:{k:[{p:[47.1,55.3],t:8,h:[50,56],f:[38,82],ft:120},{p:[45.1,66.5],t:22,f:[35,87]}],pr:[['l',36,58.6,64,58.6,2.4],['l',40,59,40,92,2],['l',60,59,60,92,2]]},
+ // 背中
+ b_ext:{k:[{p:[42,86],t:90,h:'head',fa:[-86,-86],ft:172,eb:'u'},{t:66,hd:-8}],d:[900,400,900,300]},
+ b_super:{k:[{p:[46,86],t:90,ha:[90,90],fa:[-86,-86],ft:172},{t:82,hd:-6,ha:[104,108],fa:[-99,-102]}],d:[700,1500,700,500]},
+ b_gm:{k:[{p:[50,57.6],h:'head',f:[50,89.2]},{p:[43,59.5],t:68,hd:-25}]},
+ b_snow:{v:'f',bk:1,nf:1,k:[{p:[50,56],ha:[168,172],f:[54.5,87.5]},{ha:[24,12]}],pr:MV_MAT},
+ b_towel:{v:'f',bk:1,k:[{p:[50,57.6],h:[62.5,14.6],f:[55.5,89.2],eb:'od'},{h:[64.5,37]}],tw:1},
+ b_ytw:{v:'f',bk:1,nf:1,k:[{p:[50,56],ha:[152,152],f:[54.5,87.5]},{ha:[90,90]},{ha:[52,150]}],seq:[0,1,2],d:[600,700],pr:MV_MAT},
+ b_inv:{k:[{p:[54,75],t:-64.9,h:[50,50],f:[83,88.5],ft:-70,eb:'d',kb:'u'},{p:[59.4,66.9],t:-47.5}],pr:[['l',50,52,50,92,1.8],['c',50,50,2]]},
+ b_chin:{v:'f',bk:1,k:[{p:[50,53.5],h:[63,10.2],fa:[4,-2],eb:'od'},{p:[50,39.5]}],pr:[['l',22,10,78,10,2.6]]},
+ b_drow:{k:[{p:[42.5,57.4],t:74,hd:-10,h:[[62.7,74.4],[63.5,73.5]],f:[[44,89.2],[27.6,73.2]],ft:[0,180],eb:['bu','b'],kb:['f','fd']},{h:[[55.5,61],[63.5,73.5]]}],hp:'db',hn:1,pr:[['b',24,76,48,4.5],['l',30,80.5,30,92,2],['l',66,80.5,66,92,2]]},
+ b_drev:{v:'f',bk:1,k:[{p:[50,62],ts:.45,hs:-.15,ha:[6,2],f:[55.5,89.2],ls:.86},{ha:[97,90]}],hp:'db',hpa:'o'},
+ b_dbent:{k:[{p:[40,60],t:62,hd:-20,h:[58.5,72.6],f:[46,89.2],eb:'bu'},{h:[50,58.5]}],hp:'db'},
+ b_ddl:{k:[{p:[50,57.6],h:[52,59.2],f:[50,89.2]},{p:[41,68],t:52,hd:-22,h:[57,77.5]}],hp:'db'},
+ b_dshrug:{v:'f',bk:1,k:[{p:[50,57.6],ha:[5,2],f:[55.5,89.2]},{su:3.8}],hp:'db',hpa:'o',d:[500,500,600,300]},
+ b_lat:{v:'f',bk:1,k:[{p:[50,73],h:[64.5,30.5],f:[56.5,89.2],ls:.55,eb:'od',kb:'o'},{h:[64.5,49]}],hp:'bar',cb:[50,5],pr:[['b',40,78,20,4]]},
+ b_seat:{k:[{p:[38,75],t:10,h:[62,63],f:[62,80],ft:-80,kb:'u'},{t:-5,h:[44.5,68.5]}],hp:'grip',cb:[94,66],pr:[['b',29,80,18,4],['l',66,71,66,87,2.6],['l',94,60,94,92,2]]},
+ b_bext:{k:[{p:[46,62],t:135,h:'chest',f:[24,84.5],ft:130},{t:44}],pr:[['l',18,90,42,66,2.2],['b',39.5,62,11,5,-45],['l',10,91.5,42,91.5,2]]},
+ b_assist:{v:'f',bk:1,k:[{p:[50,53.5],h:[63,10.2],fa:[4,-2],ls:.5,eb:'od'},{p:[50,39.5]}],at:[['f',-11,4.5,11,4.5,3.4]],pr:[['l',22,10,78,10,2.6],['l',50,62,50,92,2]]},
+ b_dead:{k:[{p:[40,72],t:60,hd:-28,h:[57,84],f:[50,89.2]},{p:[50,57.6],t:0,hd:0,h:[52,59.2]}],hp:'bb'},
+ // 脚
+ l_squat:{k:[{p:[50,57.6],ha:[12,20],f:[50,89.2]},{p:[41,74.5],t:38,hd:-30,ha:[78,84]}]},
+ l_bridge:{k:[{p:[51,86],t:-90,ha:[88,90],f:[68,89.2],kb:'u'},{p:[49.5,78.1],t:-112,hd:22}],hl:'hip',d:[800,900,800,300]},
+ l_wide:{v:'f',k:[{p:[50,58.8],h:'chest',f:[64,89.2],eb:'od'},{p:[50,72]}]},
+ l_calf:{k:[{p:[54,57.6],h:[70,42],f:[54,89.2],eb:'d'},{p:[54.3,53.4],f:[54.6,85],ft:42}],hl:'shin',d:[600,700,900,300],pr:[['l',73,8,73,92,2.4]]},
+ l_wall:{k:[{p:[35.5,73.2],h:'chest',f:[51.5,89.2],eb:'d'}],pr:[['l',29,8,29,92,2.4]]},
+ l_lunge:{k:[{p:[40,57.6],h:'hip',f:[[40,89.2],[40,89.2]],kb:['f','fd']},{p:[45,58.6],f:[[56,84],[40,89.2]]},{p:[54,73.2],f:[[70,89.2],[39,86]],ft:[0,68]}],seq:[0,1,2,1],d:[380,0,620,300,620,0,380,300]},
+ l_sbridge:{k:[{p:[51,86],t:-90,ha:[88,90],f:[null,[68,89.2]],fa:[[124,124],null],ft:[-70,0],kb:'u'},{p:[49.5,78.1],t:-112,hd:22,fa:[[116,116],null]}],hl:'hip',d:[800,700,800,300]},
+ l_bulg:{k:[{p:[49,58.4],t:2,h:'hip',f:[[56,89.2],[22,69.5]],ft:[0,172],kb:['f','d']},{p:[47,72],t:12}],pr:[['b',6,72,22,20]]},
+ l_jump:{k:[{p:[41,72],t:36,hd:-28,ha:[70,82],f:[50,89.2]},{p:[50,49.5],t:0,hd:0,ha:[-22,-8],f:[50.5,81],ft:68}],d:[380,140,420,520]},
+ l_pistol:{k:[{p:[48,57.8],ha:[60,70],f:[null,[48,89.2]],fa:[[22,18],null],ft:[-20,0]},{p:[40,76],t:36,hd:-28,ha:[84,88],fa:[[86,84],null],ft:[-80,0]}],d:[1100,300,1100,400]},
+ l_goblet:{k:[{p:[50,57.6],h:'chest',f:[50,89.2],eb:'d'},{p:[41,74.5],t:34,hd:-26}],hp:'db1'},
+ l_dcalf:{k:[{p:[50,57.6],ha:[3,5],f:[50,89.2]},{p:[50.3,53.4],f:[50.6,85],ft:42}],hp:'db',hl:'shin',d:[600,700,900,300]},
+ l_drdl:{k:[{p:[50,57.6],h:[53,59.2],f:[50,89.2]},{p:[42,60.5],t:72,hd:-28,h:[60,76.3]}],hp:'db'},
+ l_dlunge:{like:'l_lunge',ko:{ha:[2,5]},hp:'db'},
+ l_dbulg:{like:'l_bulg',ko:{ha:[2,5]},hp:'db'},
+ l_press:{k:[{p:[36,80],t:-45,h:'hip',f:[56,66],ft:225,kb:'u'},{f:[59,59.5]}],at:[['f',6.5,2.5,-4.5,-8.5,3]],pr:[['l',14.5,62,38.5,86,4.5],['l',36,87.5,47,84.5,4],['l',30,91,70,91,2]]},
+ l_ext:{k:[{p:[38,67],t:-8,h:'hip',fa:[88,2]},{fa:[88,84],ft:-80}],d:[700,800,900,300],pr:[['b',29,72,24,4],['l',29,46,31.5,72,4],['l',42,76,42,92,2]]},
+ l_curl:{k:[{p:[46,68.5],t:90,hd:-10,h:[71,77],fa:[-88,-88],ft:172,eb:'u'},{fa:[-88,-200],ft:200}],pr:[['b',27,74,52,5],['l',33,79,33,92,2],['l',73,79,73,92,2]]},
+ l_smith:{k:[{p:[47,57.9],h:'sh',f:[52,89.2],eb:'d'},{p:[40,74.5],t:19.5,hd:-14}],sb:1,pr:[['l',47,5,47,92,1.4]]},
+ l_bsquat:{k:[{p:[50,57.6],h:'sh',f:[50,89.2],eb:'d'},{p:[41,74.5],t:38,hd:-30}],sb:1},
+ // 腹
+ a_crunch:{k:[{p:[52,86],t:-90,h:'head',f:[70,89.2],eb:'u',kb:'u'},{t:-64,hd:22}]},
+ a_plank:{k:[{p:[48.2,81.2],t:80.5,hd:-10,ha:[0,90],f:[16.6,86.5],ft:80,kb:'d'}]},
+ a_dead:{k:[{p:[50,86],t:-90,ha:[180,180],fa:[180,90],ft:-80},{ha:[[262,265],[180,180]],fa:[[180,90],[100,97]]},{ha:[[180,180],[262,265]],fa:[[100,97],[180,90]]}],seq:[0,1,0,2],d:[800,300]},
+ a_leg:{k:[{p:[44,86],t:-90,ha:[88,90],fa:[98,97],ft:-80},{fa:[178,178],ft:-170}],d:[900,200,1300,300]},
+ a_bike:{k:[{p:[50,86],t:-72,hd:15,h:'head',eb:'u',fa:[[205,95],[105,100]],ft:-80},{fa:[[105,100],[205,95]]}],d:[550,150,550,150]},
+ a_side:{fv:1,nd:1,k:[{p:[45.5,82.1],t:78.2,ha:[[180,180],[0,90]],f:[14.2,88.6],ft:30,kb:'u'}]},
+ a_mount:{k:[{p:[46.4,74.5],t:69,h:[67,89.5],f:[[42,84.5],[16.6,86.5]],ft:80,kb:'d'},{f:[[16.6,86.5],[42,84.5]]}],d:[300,80,300,80]},
+ a_rev:{k:[{p:[51,86],t:-90,ha:[88,90],fa:[172,85],ft:-80},{p:[50.5,81.6],t:-102,hd:12,fa:[212,125]}]},
+ a_hollow:{k:[{p:[50,86.5],t:-72,hd:10,ha:[250,255],fa:[108,106],ft:-60}]},
+ a_vsit:{k:[{p:[50,86],t:-90,ha:[268,268],fa:[92,92],ft:-80},{t:-40,ha:[105,112],fa:[140,140],ft:-50}],d:[800,250,1200,300]},
+ a_dside:{v:'f',k:[{p:[50,57.6],t:14,h:['hip',null],ha:[null,[3,0]],f:[55.5,89.2],eb:'o'},{t:-8}],hp:'db',hn:'R',hpa:'o'},
+ a_druss:{v:'f',k:[{p:[50,80],ts:.8,t:5,h:[[60,76],[62,77]],f:[55.5,89.2],ls:.5,eb:'od',kb:'o'},{t:-5,h:[[38,77],[40,76]]}],hp:'db1',d:[600,150,600,150]},
+ a_dcr:{k:[{p:[52,86],t:-90,h:'chest',f:[70,89.2],eb:'fd',kb:'u'},{t:-64,hd:22}],hp:'db1',hpa:0},
+ a_mach:{k:[{p:[40,73],t:-4,h:'head',f:[57,89.2],eb:'fd',kb:'u'},{t:34,hd:18}],pr:[['b',31,78,20,4],['l',32,50,34,78,4],['l',41,82,41,92,2]]},
+ a_cable:{k:[{p:[45,72.3],t:15,h:'head',f:[30.5,88],ft:172,eb:'fd',kb:'fd'},{t:74,hd:24}],cb:[84,12],pr:[['l',88,8,88,92,2]]},
+ a_hang:{k:[{p:[50,53.5],h:[50,10.2],fa:[5,2],ft:40},{fa:[88,86],ft:-60}],pr:[['c',50,10,2]]},
+ // 肩
+ s_circle:{v:'f',lin:1,k:[{p:[50,57.6],ha:[98,98],f:[55.5,89.2]},{ha:[90,90],as:.9},{ha:[82,82]},{ha:[90,90]}],seq:[0,1,2,3],d:[240,0]},
+ s_tap:{v:'f',nl:1,k:[{p:[50,72.2],ts:.15,h:[[41,89.5],[59,89.5]],eb:'od'},{h:[[57,70.5],[59,89.5]]},{h:[[41,89.5],[43,70.5]]}],seq:[0,1,0,2],d:[380,220]},
+ s_dog:{k:[{p:[46.4,75],t:69,h:[67,89.5],f:[16.6,86.5],ft:80,kb:'d'},{p:[35.5,61],t:132.2,ft:60}],d:[900,500,900,300]},
+ s_prone:{k:[{p:[42,86],t:82,hd:-8,h:[68,80],fa:[-86,-86],ft:172,eb:'bu'},{h:[85,79.5]}]},
+ s_pike:{k:[{p:[40,57.8],t:143,h:[64,89.5],f:[26,86.5],ft:70,eb:'fu',kb:'d'},{p:[43,60.4],t:152,hd:-40}]},
+ s_hold:{k:[{p:[43,60.4],t:152,hd:-40,h:[64,89.5],f:[26,86.5],ft:70,eb:'fu',kb:'d'}]},
+ s_epike:{k:[{p:[47,51],t:161,h:[60,89.5],f:[18,64.5],ft:80,eb:'fu',kb:'d'},{p:[48.9,58.5],t:168,hd:-45}],pr:[['b',4,70,22,22]]},
+ s_dpress:{v:'f',k:[{p:[50,57.6],h:[65.5,33],f:[55.5,89.2],eb:'od'},{h:[60.5,14.2]}],hp:'db'},
+ s_dside:{v:'f',k:[{p:[50,57.6],ha:[6,2],f:[55.5,89.2]},{ha:[91,84]}],hp:'db',hpa:'o'},
+ s_dfront:{k:[{p:[50,57.6],ha:[5,8],f:[50,89.2]},{ha:[90,94]}],hp:'db'},
+ s_drear:{like:'b_drev'},
+ s_arnold:{v:'f',k:[{p:[50,57.6],h:[54.5,37.5],f:[55.5,89.2],eb:'od'},{h:[60.5,14.2]}],hp:'db'},
+ s_mpress:{v:'f',k:[{p:[50,73],h:[65.5,48.5],f:[56.5,89.2],ls:.55,eb:'od',kb:'o'},{h:[60.5,29.7]}],hp:'grip',pr:[['b',43,42,14,36],['b',40,78,20,4]]},
+ s_face:{k:[{p:[50,57.6],t:-3,h:[70,30],f:[[54,89.2],[46,89.2]],eb:'bu'},{h:[55,28.5]}],hp:'grip',cb:[92,26],pr:[['l',94,10,94,92,2]]},
+ s_cside:{v:'f',k:[{p:[52,57.6],h:['hip',null],ha:[null,[2,-6]],f:[55.5,89.2],eb:'o'},{ha:[null,[91,88]]}],hp:'grip',hn:'R',cb:[null,[10,88]],pr:[['l',8,70,8,92,2.4]]},
+ s_ohp:{v:'f',k:[{p:[50,57.6],h:[62.5,37.5],f:[55.5,89.2],eb:'od'},{h:[61,14.3]}],hp:'bb'},
+ // 腕
+ r_chair:{k:[{p:[36,66.3],t:-8,h:[32,67.5],f:[56,89.2],kb:'u'},{p:[38,77.7],t:-9.6}],pr:[['b',12,70,22,22]]},
+ r_towel:{k:[{p:[50,57.6],ha:[4,86],f:[50,89.2]}],cb:[54,91]},
+ r_narrow:{v:'f',nl:1,k:[{p:[50,70.7],ts:.15,h:[55.5,89.5],eb:'o'},{p:[50,86.6],as:.5}]},
+ r_plankup:{k:[{p:[48.2,81.2],t:80.5,hd:-10,h:[[80.3,89.3],[80.3,89.3]],f:[16.6,86.5],ft:80,eb:'bd',kb:'d'},{p:[47.3,78.1],t:75,h:[[67,89.5],[80.3,89.3]]},{p:[46.4,75],t:69,h:[[67,89.5],[67,89.5]]}],seq:[0,1,2,1],d:[450,150]},
+ r_diamond:{v:'f',nl:1,k:[{p:[50,70.9],ts:.15,h:[51.6,89.5],eb:'o'},{p:[50,86],as:.62}]},
+ r_legchair:{k:[{p:[36,66.3],t:-8,h:[32,67.5],f:[66,69.5],ft:-70,kb:'u'},{p:[38,77.7],t:-9.6}],pr:[['b',12,70,22,22],['b',62,72,22,20]]},
+ r_chinup:{k:[{p:[50,53.5],h:[50,10.2],fa:[6,-20],ft:50,eb:'f'},{p:[45.5,41],t:3}],pr:[['c',50,10,2]]},
+ r_dcurl:{k:[{p:[50,57.6],ha:[2,8],f:[50,89.2]},{ha:[4,152]}],hp:'db'},
+ r_dham:{like:'r_dcurl',hpa:'perp'},
+ r_dext:{k:[{p:[50,57.6],ha:[184,300],f:[50,89.2]},{ha:[182,183]}],hp:'db1',hpa:'arm'},
+ r_dkick:{k:[{p:[42,60],t:70,hd:-22,ha:[[290,0],null],h:[null,[56,71]],f:[47,89.2]},{ha:[[290,288],null]}],hp:'db',hn:1},
+ r_dconc:{k:[{p:[38,73],t:40,hd:-10,ha:[[10,25],null],h:[null,[52,70]],f:[57,89.2],kb:'u'},{ha:[[10,160],null]}],hp:'db',hn:1,pr:[['b',25,78,24,4],['l',31,82,31,92,2],['l',44,82,44,92,2]]},
+ r_push:{k:[{p:[49,57.6],t:5,ha:[8,118],f:[50,89.2]},{ha:[8,12]}],hp:'grip',cb:[66,6],pr:[['l',72,4,72,92,2]]},
+ r_ccurl:{k:[{p:[46,57.6],ha:[4,20],f:[46,89.2]},{ha:[6,150]}],hp:'grip',cb:[74,90],pr:[['l',78,62,78,92,2.4]]},
+ r_ez:{like:'r_dcurl',hp:'bb'},
+ r_skull:{k:[{p:[58,66.5],t:-90,ha:[186,184],f:[74,89.2],kb:'u'},{ha:[186,284]}],hp:'bb',pr:MV_BENCH},
+};
+const MV_DIR={f:[1,0],b:[-1,0],u:[0,-1],d:[0,1]};
+const MV_HL={chest:'c',back:'b',legs:'l',abs:'a',shoulders:'s',arms:'r'};
+// ひじ・ひざを出す向き（o と i は、正面の絵では左右で逆になる）
+function mvHint(s,i,front){
+  let x=0, y=0;
+  for(const ch of s){
+    if(ch==='o'||ch==='i') x+=(front?(i?1:-1):1)*(ch==='o'?1:-1);
+    else{ x+=MV_DIR[ch][0]; y+=MV_DIR[ch][1]; }
+  }
+  return [x,y];
+}
+// 付け根 S から先 H へ、長さ a と b の2本でつなぐ。返すのは [あいだの関節, 先]（届かないときは、届くところまで）
+function mvIK(S,H,a,b,hv){
+  const dx=H[0]-S[0], dy=H[1]-S[1], d=Math.hypot(dx,dy)||.001, dd=clamp(d,Math.abs(a-b)+.02,a+b-.02), ux=dx/d, uy=dy/d;
+  const m=(a*a-b*b+dd*dd)/(2*dd), hh=Math.sqrt(Math.max(0,a*a-m*m)), bx=S[0]+ux*m, by=S[1]+uy*m, sg=(-uy*hv[0]+ux*hv[1])>=0?1:-1;
+  return [[bx-uy*hh*sg,by+ux*hh*sg],[S[0]+ux*dd,S[1]+uy*dd]];
+}
+function mvFK(S,u,f,a,b){
+  const r=Math.PI/180, E=[S[0]+a*Math.sin(u*r),S[1]+a*Math.cos(u*r)];
+  return [E,[E[0]+b*Math.sin(f*r),E[1]+b*Math.cos(f*r)]];
+}
+// 1つの姿勢を、計算しやすい形にそろえる
+function mvKey(front,k0,k){
+  const o=k?Object.assign({},k0,k):k0, cx=o.p[0];
+  const isPt=x=>typeof x==='string'||typeof x[0]==='number', isAn=x=>typeof x[0]==='number';
+  const two=(x,leaf,mir)=>x==null?[null,null]:(leaf(x)?[mir&&typeof x!=='string'?[2*cx-x[0],x[1]]:x,x]:x);
+  const h=two(o.h,isPt,front), ha=two(o.ha,isAn), f=two(o.f,isPt,front), fa=two(o.fa,isAn);
+  const str2=(x,d)=>Array.isArray(x)?x:[x||d,x||d], num2=(x,d)=>Array.isArray(x)?x:[x==null?d:x,x==null?d:x], dv=(x,d)=>x==null?d:x;
+  return {p:o.p,t:o.t||0,hd:o.hd||0,ts:dv(o.ts,1),hs:dv(o.hs,1),as:dv(o.as,1),ls:dv(o.ls,1),su:o.su||0,
+    arm:[0,1].map(i=>ha[i]?{fk:ha[i]}:(typeof h[i]==='string'?{at:h[i]}:(h[i]?{ik:h[i]}:{fk:front?[5,2]:[4,9]}))),
+    leg:[0,1].map(i=>fa[i]?{fk:fa[i]}:(f[i]?{ik:f[i]}:{fk:[0,0]})),
+    eb:str2(o.eb,front?'o':'b'),kb:str2(o.kb,front?'o':'f'),ft:num2(o.ft,0)};
+}
+// 体のその場所（頭・胸・こし・肩）に手を置くときの位置
+function mvAnchor(n,J,i,front){
+  const sg=i?1:-1, d=J.dir, x=J.px;
+  if(front){
+    if(n==='head') return [J.head[0]+sg*5.4,J.head[1]+1];
+    if(n==='hip') return [J.hip[i][0]+x[0]*sg*3-d[0]*1.5,J.hip[i][1]+x[1]*sg*3-d[1]*1.5];
+    if(n==='sh') return [J.sh[i][0]+sg*4,J.sh[i][1]-1.5];
+    return [J.s0[0]+sg*1.8-d[0]*6.5,J.s0[1]-d[1]*6.5];
+  }
+  if(n==='head') return [J.head[0]-x[0]*1.5,J.head[1]-x[1]*1.5];
+  if(n==='hip') return [J.p[0]+x[0]*3.2+d[0]*2.5,J.p[1]+x[1]*3.2+d[1]*2.5];
+  if(n==='sh') return [J.s0[0]-x[0]*1.6+d[0]*1.6,J.s0[1]-x[1]*1.6+d[1]*1.6];
+  return [J.s0[0]-d[0]*5+x[0]*5.6,J.s0[1]-d[1]*5+x[1]*5.6];
+}
+// 姿勢から、関節の位置を出す
+function mvSolve(c,K){
+  const D=MVD, r=Math.PI/180, front=c.v==='f', t=K.t*r, dir=[Math.sin(t),-Math.cos(t)], px=[Math.cos(t),Math.sin(t)];
+  const p=K.p, s0=[p[0]+dir[0]*D.T*K.ts,p[1]+dir[1]*D.T*K.ts], ha=(K.t+K.hd)*r;
+  const J={p,s0,dir,px,ha:K.t+K.hd,head:[s0[0]+Math.sin(ha)*D.NK*K.hs,s0[1]-Math.cos(ha)*D.NK*K.hs],sh:[],hip:[],el:[],hn:[],kn:[],an:[],toe:[]};
+  const sw=front?D.SW:0, hw=front?D.HW:0;
+  for(let i=0;i<2;i++){
+    const sg=i?1:-1;
+    J.sh[i]=[s0[0]+px[0]*sw*sg+dir[0]*K.su,s0[1]+px[1]*sw*sg+dir[1]*K.su];
+    J.hip[i]=[p[0]+hw*sg,p[1]];   // 正面の絵では、体を横に倒しても骨盤は水平のまま
+  }
+  for(let i=0;i<2;i++){
+    const mir=front&&i===0?-1:1, a=K.arm[i], l=K.leg[i], al=D.A*K.as, ll=D.L*K.ls;
+    let R=a.pt||(a.fk?mvFK(J.sh[i],a.fk[0]*mir,a.fk[1]*mir,al,al):mvIK(J.sh[i],a.at?mvAnchor(a.at,J,i,front):a.ik,al,al,mvHint(K.eb[i],i,front)));
+    J.el[i]=R[0]; J.hn[i]=R[1];
+    R=l.pt||(l.fk?mvFK(J.hip[i],l.fk[0]*mir,l.fk[1]*mir,ll,ll):mvIK(J.hip[i],l.ik,ll,ll,mvHint(K.kb[i],i,front)));
+    J.kn[i]=R[0]; J.an[i]=R[1];
+    const fr=K.ft[i]*r;
+    J.toe[i]=front?[R[1][0]+(i?1:-1)*3.2,R[1][1]+1.4]:[R[1][0]+Math.cos(fr)*D.FT,R[1][1]+Math.sin(fr)*D.FT];
+  }
+  return J;
+}
+// ひじ・ひざの曲がる向き（付け根 → 関節 → 先が、右回りか左回りか）
+const mvBend=(S,E,H)=>(H[0]-S[0])*(E[1]-S[1])-(H[1]-S[1])*(E[0]-S[0]);
+// 2つの姿勢のあいだ（e は 0〜1）。手足は、先の位置をつないでから曲げ直す。
+// ただし、はじめと終わりで曲がる向きが逆のとき（腕が手前や奥へ回る動き）は、曲げ直すと途中で関節が飛ぶので、関節の位置もそのままつなぐ
+function mvBlend(A,B,e){
+  const L=lerp, L2=(a,b)=>[L(a[0],b[0],e),L(a[1],b[1],e)];
+  const flip=(r,m,n,i)=>{ const a=mvBend(A.J[r][i],A.J[m][i],A.J[n][i]), b=mvBend(B.J[r][i],B.J[m][i],B.J[n][i]); return a*b<0&&Math.abs(a)>3&&Math.abs(b)>3; };
+  const K={p:L2(A.p,B.p),t:L(A.t,B.t,e),hd:L(A.hd,B.hd,e),ts:L(A.ts,B.ts,e),hs:L(A.hs,B.hs,e),as:L(A.as,B.as,e),ls:L(A.ls,B.ls,e),su:L(A.su,B.su,e),eb:A.eb,kb:A.kb,ft:L2(A.ft,B.ft),arm:[],leg:[]};
+  for(let i=0;i<2;i++){
+    const a=A.arm[i], b=B.arm[i], c=A.leg[i], d=B.leg[i];
+    K.arm[i]=a.fk&&b.fk?{fk:L2(a.fk,b.fk)}:(a.at&&a.at===b.at?a:(flip('sh','el','hn',i)?{pt:[L2(A.J.el[i],B.J.el[i]),L2(A.J.hn[i],B.J.hn[i])]}:{ik:L2(A.J.hn[i],B.J.hn[i])}));
+    K.leg[i]=c.fk&&d.fk?{fk:L2(c.fk,d.fk)}:(flip('hip','kn','an',i)?{pt:[L2(A.J.kn[i],B.J.kn[i]),L2(A.J.an[i],B.J.an[i])]}:{ik:L2(A.J.an[i],B.J.an[i])});
+  }
+  return K;
+}
+const mvProps=pr=>(pr||[]).map(q=>
+  q[0]==='b'?'<rect x="'+q[1]+'" y="'+q[2]+'" width="'+q[3]+'" height="'+q[4]+'" rx="1.6" class="mv-p"'+(q[5]?' transform="rotate('+q[5]+' '+(q[1]+q[3]/2)+' '+(q[2]+q[4]/2)+')"':'')+'/>'
+  :(q[0]==='c'?'<circle cx="'+q[1]+'" cy="'+q[2]+'" r="'+q[3]+'" class="mv-pc"/>'
+  :'<line x1="'+q[1]+'" y1="'+q[2]+'" x2="'+q[3]+'" y2="'+q[4]+'" class="mv-pl" stroke-width="'+(q[5]||2)+'"/>')).join('');
+// 種目の動きを、すぐ描ける形にして覚えておく。データが壊れていて作れないときは null（図は、効く部位の図に切り替わる）
+const MVC={};
+function mvGet(id){
+  if(MVC[id]!==undefined) return MVC[id];
+  let c=null;
+  try{ c=mvMake(id); }catch(err){ c=null; }
+  return MVC[id]=c;
+}
+function mvMake(id){
+  let m=MV[id];
+  if(!m||!EXM[id]) return null;
+  if(m.like){ const b=MV[m.like]; if(!b||!b.k) return null; m=Object.assign({},b,m); if(m.ko) m.k=[Object.assign({},b.k[0],m.ko)].concat(b.k.slice(1)); }
+  const front=m.v==='f', c={id,v:front?'f':'s',nl:m.nl,bk:m.bk,fv:m.fv,nd:m.nd,lin:m.lin,hp:m.hp,hpa:m.hpa,hn:m.hn,cb:m.cb,tw:m.tw,sb:m.sb,at:m.at,hl:m.hl||MV_HL[EXM[id].part],nf:m.nf,ps:mvProps(m.pr)};
+  c.K=m.k.map((k,i)=>mvKey(front,m.k[0],i?k:null));
+  c.K.forEach(K=>{ K.J=mvSolve(c,K); });
+  const seq=m.seq||(c.K.length>1?[0,1]:[0]), d=m.d||[900,250,900,350];
+  c.st=[]; c.T=0;
+  seq.forEach((a,j)=>{ const mv=Math.max(1,d[(2*j)%d.length]), hold=d[(2*j+1)%d.length]||0; c.st.push({a,b:seq[(j+1)%seq.length],t0:c.T,mv}); c.T+=mv+hold; });
+  c.vb=mvView(c,m.pr);
+  return c;
+}
+// 手に持つ道具が、どちらの手にあるか
+const mvHands=c=>c.hn==='R'?[1]:(c.hn?[0]:(c.v==='f'?[0,1]:[0]));
+// 映す範囲 [左, 上, 1辺]。動きのはじめから終わりまでの体・持つ道具・箱・ケーブルの出どころが入る、いちばん小さい正方形にする
+// （人形を大きく見せるため。壁や柱のような長い線は数えず、範囲の端で切れる）
+function mvView(c,pr){
+  let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
+  const add=(a,r)=>{ x0=Math.min(x0,a[0]-r); x1=Math.max(x1,a[0]+r); y0=Math.min(y0,a[1]-r); y1=Math.max(y1,a[1]+r); };
+  const front=c.v==='f', rd=Math.PI/180, hs=mvHands(c);
+  const one=J=>{
+    const cs=Math.cos(J.ha*rd), sn=Math.sin(J.ha*rd);
+    add(J.head,6.3);
+    [[-5,-9.3],[4,-8.7]].forEach(q=>add([J.head[0]+q[0]*cs-q[1]*sn,J.head[1]+q[0]*sn+q[1]*cs],.3));
+    if(front){ for(let i=0;i<2;i++){ add(J.sh[i],4.6); add(J.hip[i],3.2); } }
+    else{ add(J.p,5.4); add(J.s0,5.4); }
+    for(let i=0;i<2;i++){
+      add(J.el[i],2.8); add(J.hn[i],2.9);
+      if(!c.nl){ add(J.kn[i],3.4); add(J.an[i],3); add(J.toe[i],2.2); }
+    }
+    const mid=[(J.hn[0][0]+J.hn[1][0])/2,(J.hn[0][1]+J.hn[1][1])/2];
+    if(c.hp==='db') hs.forEach(i=>add(J.hn[i],6.2));
+    else if(c.hp==='db1') add(front?mid:J.hn[0],6.2);
+    else if(c.hp==='bb'){
+      if(front){ const a=Math.atan2(J.hn[1][1]-J.hn[0][1],J.hn[1][0]-J.hn[0][0]), k=Math.hypot(J.hn[1][0]-J.hn[0][0],J.hn[1][1]-J.hn[0][1])/2+13.4; [-1,1].forEach(g=>add([mid[0]+Math.cos(a)*g*k,mid[1]+Math.sin(a)*g*k],5.8)); }
+      else add(J.hn[0],8.5);
+    }
+    else if(c.hp==='bar'){ if(front){ const k=Math.abs(J.hn[1][0]-J.hn[0][0])/2+5.6; add([mid[0]-k,mid[1]],1.4); add([mid[0]+k,mid[1]],1.4); } }
+    else if(c.hp==='grip') hs.forEach(i=>add(J.hn[i],3.9));
+    if(c.sb) add(mvAnchor('sh',J,0,false),8.5);
+    if(c.at) c.at.forEach(q=>{ const B=mvAtBase(c,J,q); add([B[0]+q[1],B[1]+q[2]],(q[5]||2)/2+.3); add([B[0]+q[3],B[1]+q[4]],(q[5]||2)/2+.3); });
+  };
+  if(c.K.length<2) one(c.K[0].J);
+  else c.st.forEach(q=>{ for(let i=0;i<=4;i++) one(mvSolve(c,mvBlend(c.K[q.a],c.K[q.b],i/4))); });
+  if(c.cb) (typeof c.cb[0]==='number'?[c.cb]:c.cb).forEach(a=>{ if(a) add(a,1.6); });
+  (pr||[]).forEach(q=>{
+    if(q[0]==='c') add([q[1],q[2]],q[3]+.6);
+    else if(q[0]==='b'){ const a=(q[5]||0)*rd, cx=q[1]+q[3]/2, cy=q[2]+q[4]/2; [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(g=>{ const dx=g[0]*q[3]/2, dy=g[1]*q[4]/2; add([cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)],.8); }); }
+  });
+  if(!c.nf) y1=Math.max(y1,93.6);
+  const pad=3.2, w=x1-x0+pad*2, h=y1-y0+pad*2, sz=Math.max(w,h,60);
+  // 横は中央に。たては、床に近いほうへ少し寄せる（寝た姿勢のときに、床が真ん中に来すぎないように）
+  return [(x0+x1)/2-sz/2,(y0-pad)-(sz-h)*.56,sz].map(v=>Math.round(v*10)/10);
+}
+// 足や手に付ける道具の、もとになる位置
+const mvAtBase=(c,J,q)=>q[0]==='f'?(c.v==='f'?[(J.an[0][0]+J.an[1][0])/2,(J.an[0][1]+J.an[1][1])/2]:J.an[0]):J.hn[0];
+// その時刻（ミリ秒）の関節の位置。姿勢が1つだけの種目（キープする種目）は、呼吸ぐらいの小さな動きをつける
+function mvFrame(c,ms){
+  if(c.K.length<2){
+    const K=c.K[0];
+    return ms>0?mvSolve(c,Object.assign({},K,{p:[K.p[0],K.p[1]+Math.sin(ms/520)*.45]})):K.J;
+  }
+  const x=ms%c.T;
+  let s=c.st[0];
+  for(const q of c.st){ if(x>=q.t0) s=q; }
+  const u=clamp((x-s.t0)/s.mv,0,1), e=c.lin?u:(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
+  return mvSolve(c,mvBlend(c.K[s.a],c.K[s.b],e));
+}
+const MV_HEAD='<circle r="6" class="mv-hd"/><path d="M0-5.6C-1-8.6-3.4-9.4-5-9.2C-4.6-7-3.2-5.6 0-5.6ZM0-5.6C.6-8 2.4-8.8 4-8.6C3.8-6.8 2.6-5.6 0-5.6Z" class="mv-lf"/>';
+function mvDraw(c,J){
+  const n=v=>Math.round(v*10)/10, r=Math.PI/180, front=c.v==='f', hl=c.hl, pt=a=>n(a[0])+' '+n(a[1]);
+  const ln=(a,b,cl,w)=>'<line x1="'+n(a[0])+'" y1="'+n(a[1])+'" x2="'+n(b[0])+'" y2="'+n(b[1])+'" class="'+cl+'" stroke-width="'+w+'"/>';
+  const dot=(a,rr,cl)=>'<circle cx="'+n(a[0])+'" cy="'+n(a[1])+'" r="'+rr+'" class="'+cl+'"/>';
+  const tone=i=>front||c.nd||i===0?'mv-n':'mv-f';
+  const leg=i=>c.nl?'':ln(J.hip[i],J.kn[i],tone(i)+(hl==='l'?' mv-h':''),6.6)+ln(J.kn[i],J.an[i],tone(i)+(hl==='shin'?' mv-h':''),5.6)+ln(J.an[i],J.toe[i],tone(i),4.2);
+  const arm=i=>ln(J.sh[i],J.el[i],tone(i)+(hl==='r'?' mv-h':''),5.2)+ln(J.el[i],J.hn[i],tone(i),4.6)+dot(J.hn[i],2.7,tone(i)+'d');
+  const P=(f,o)=>[J.p[0]+(J.s0[0]-J.p[0])*f+J.px[0]*o,J.p[1]+(J.s0[1]-J.p[1])*f+J.px[1]*o];
+  let body, patch='';
+  if(front){
+    body='<path d="M'+pt(J.sh[0])+'L'+pt(J.sh[1])+'L'+pt(J.hip[1])+'L'+pt(J.hip[0])+'Z" class="mv-tf"/>';
+    if(hl==='c') patch=ln(P(.76,-5),P(.76,5),'mv-h',5.2);
+    else if(hl==='a') patch=ln(P(.14,0),P(.5,0),'mv-h',5.8);
+    else if(hl==='b') patch='<path d="M'+pt(P(.9,-6))+'L'+pt(P(.24,0))+'L'+pt(P(.9,6))+'" class="mv-h" stroke-width="4.4"/>';
+  }else{
+    body=ln(J.p,J.s0,'mv-t',10.5);
+    if(hl==='c') patch=ln(P(.56,2.9),P(.9,2.9),'mv-h',4.4);
+    else if(hl==='a') patch=ln(P(.1,2.9),P(.5,2.9),'mv-h',4.4);
+    else if(hl==='b') patch=ln(P(.34,-2.9),P(.9,-2.9),'mv-h',4.4);
+  }
+  if(hl==='hip') patch=dot(J.p,4.8,'mv-hf');
+  const shd=hl==='s'?dot(J.sh[0],4.4,'mv-hf')+(front?dot(J.sh[1],4.4,'mv-hf'):''):'';
+  const eyes=c.bk?'':(front||c.fv?'<circle cx="-2.2" cy="-.4" r=".95" class="mv-ey"/><circle cx="2.2" cy="-.4" r=".95" class="mv-ey"/>':'<circle cx="2.9" cy="-.7" r="1" class="mv-ey"/>');
+  const head='<g transform="translate('+pt(J.head)+') rotate('+n(J.ha)+')">'+MV_HEAD+eyes+'</g>';
+  let s=front?leg(0)+leg(1)+body+patch+head+arm(0)+arm(1)+shd:leg(1)+arm(1)+body+patch+head+leg(0)+arm(0)+shd;
+  // 手に持つ道具・ケーブル
+  const hs=mvHands(c);
+  const fore=i=>Math.atan2(J.hn[i][1]-J.el[i][1],J.hn[i][0]-J.el[i][0])/r;
+  const bar=(H,a,len,w)=>{ const x=Math.cos(a*r)*len, y=Math.sin(a*r)*len; return ln([H[0]-x,H[1]-y],[H[0]+x,H[1]+y],'mv-w',w); };
+  const dbl=(H,a)=>{ const x=Math.cos(a*r), y=Math.sin(a*r), q=k=>[H[0]+x*k,H[1]+y*k]; return ln(q(-3.6),q(3.6),'mv-w',1.7)+ln(q(-4.7),q(-3.5),'mv-w',5)+ln(q(3.5),q(4.7),'mv-w',5); };
+  const ang=i=>c.hpa==='arm'?fore(i):(c.hpa==='perp'?fore(i)+90:(typeof c.hpa==='number'?c.hpa:null));
+  const mid=[(J.hn[0][0]+J.hn[1][0])/2,(J.hn[0][1]+J.hn[1][1])/2];
+  const across=Math.atan2(J.hn[1][1]-J.hn[0][1],J.hn[1][0]-J.hn[0][0])/r, half=Math.hypot(J.hn[1][0]-J.hn[0][0],J.hn[1][1]-J.hn[0][1])/2;
+  const plate=H=>dot(H,7.4,'mv-pt')+dot(H,1.7,'mv-wf');
+  if(c.sb) s+=plate(mvAnchor('sh',J,0,false));
+  if(c.cb){
+    const cs=typeof c.cb[0]==='number'?[[c.cb,front?mid:J.hn[0]]]:c.cb.map((a,i)=>a?[a,J.hn[i]]:null).filter(Boolean);
+    s+=cs.map(q=>ln(q[0],q[1],'mv-c',1.3)).join('');
+  }
+  if(c.tw) s+=ln(J.hn[0],J.hn[1],'mv-c',2.6);
+  if(c.at) s+=c.at.map(q=>{ const B=mvAtBase(c,J,q); return ln([B[0]+q[1],B[1]+q[2]],[B[0]+q[3],B[1]+q[4]],'mv-w',q[5]||2); }).join('');
+  if(c.hp==='db') s+=hs.map(i=>{ const a=ang(i); return a==null&&(c.hpa==='o'||!front)?dot(J.hn[i],3.6,'mv-wf')+dot(J.hn[i],1.3,'mv-wi'):dbl(J.hn[i],a==null?0:a); }).join('');
+  else if(c.hp==='db1'){ const a=ang(0); s+=dbl(front?mid:J.hn[0],a==null?(front?0:90):a); }
+  else if(c.hp==='bb'){
+    if(front) s+=bar(mid,across,half+13,1.8)+[-1,1].map(g=>[10,12.6].map(k=>bar([mid[0]+Math.cos(across*r)*g*(half+k),mid[1]+Math.sin(across*r)*g*(half+k)],across+90,k===10?5.4:4.2,2.2)).join('')).join('');
+    else s+=plate(J.hn[0]);
+  }
+  else if(c.hp==='bar') s+=front?bar(mid,across,half+5,2.2):dot(J.hn[0],1.9,'mv-wf');
+  else if(c.hp==='grip') s+=hs.map(i=>bar(J.hn[i],fore(i)+90,3.4,2.2)).join('');
+  return s;
+}
+// 種目の動きの図。o.k を渡すと、その姿勢で止めた図になる（確認用）。o.full は、映す範囲をしぼらずマス目の全体を描く（確認用）。
+// 動きを減らす設定の端末では、はじめの姿勢を薄く重ねた止め絵にする
+function moveSVG(e,o){
+  o=o||{};
+  const c=mvGet(e.id);
+  if(!c) return figureSVG(e,o.cls);
+  const live=!REDUCED&&o.k==null, last=c.K.length>1?1:0, vb=o.full?[0,0,100]:c.vb, n=v=>Math.round(v*10)/10;
+  let body;
+  try{ body=live?mvDraw(c,mvFrame(c,0)):(o.k!=null?mvDraw(c,c.K[o.k].J):(last?'<g class="mv-gh">'+mvDraw(c,c.K[0].J)+'</g>':'')+mvDraw(c,c.K[last].J)); }
+  catch(err){ return figureSVG(e,o.cls); }
+  const floor=c.nf?'':'<line x1="'+n(vb[0]+vb[2]*.05)+'" y1="92.8" x2="'+n(vb[0]+vb[2]*.95)+'" y2="92.8" class="mv-fl"/>';
+  return '<svg class="mv'+(live?' mv-live':'')+(o.cls?' '+o.cls:'')+'" viewBox="'+vb[0]+' '+vb[1]+' '+vb[2]+' '+vb[2]+'" data-mv="'+e.id+'" style="--pc:'+PART[e.part].color+'" role="img" aria-label="'+esc(e.name)+' の動き">'+floor+c.ps+'<g>'+body+'</g></svg>';
+}
+// 画面に出ている動きの図を、まとめて動かす（図が無くなったら止まる。図を出したら mvKick を呼ぶ）
+let mvRaf=0, mvLast=0;
+function mvTick(ts){
+  mvRaf=0;
+  const els=document.getElementsByClassName('mv-live');
+  if(!els.length) return;
+  if(ts-mvLast>=30){
+    mvLast=ts;
+    for(let i=0;i<els.length;i++){ const c=mvGet(els[i].dataset.mv), g=els[i].lastElementChild; if(c&&g){ try{ g.innerHTML=mvDraw(c,mvFrame(c,ts)); }catch(err){ els[i].classList.remove('mv-live'); i--; } } }
+  }
+  mvRaf=requestAnimationFrame(mvTick);
+}
+function mvKick(){ if(HAS_DOM&&!REDUCED&&!mvRaf&&typeof requestAnimationFrame==='function') mvRaf=requestAnimationFrame(mvTick); }
+
 // ホームの分身（回復中の部位はオレンジに光る）
 function homeHi(){
   const hi={}, t=S.cur?S.cur.date:today();
@@ -1666,6 +2092,7 @@ function openSheet(title,body,opt){
   el._onClose=opt.onClose||null;
   $('#layer').appendChild(el); SHEETS.push(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  mvKick();
   return el;
 }
 function closeSheet(el){
@@ -1676,7 +2103,7 @@ function closeSheet(el){
   setTimeout(()=>{ el.remove(); },REDUCED?0:260);
   if(cb) cb();
 }
-function setSheet(el,body){ const b=$('.sheet-b',el); if(b) b.innerHTML=body; }
+function setSheet(el,body){ const b=$('.sheet-b',el); if(b) b.innerHTML=body; mvKick(); }
 function confirmBox(title,msg,okLabel,onOk,danger){
   const el=openSheet(null,'<div class="cf"><h2 class="h2">'+esc(title)+'</h2><p class="note">'+msg+'</p><div class="col"><button class="btn '+(danger?'danger':'pri')+'" data-act="cf-ok">'+esc(okLabel)+'</button><button class="btn ghost" data-act="close">やめる</button></div></div>',{center:true,label:title});
   el._ok=onOk;
@@ -1728,7 +2155,7 @@ function todayCard(){
   }
   if(c.type==='train'){
     const done=setsDoneOf(c), all=setsAllOf(c);
-    const list=c.plan.items.map(it=>{ const e=EXM[it.id]; return '<li><span>'+esc(e.name)+'</span><em>'+it.sets+'×'+repLabel(e,it.reps)+'</em></li>'; }).join('');
+    const list=c.plan.items.map(it=>{ const e=EXM[it.id]; return '<li><button class="exl-b" data-act="ex" data-id="'+e.id+'" aria-label="'+esc(e.name)+' のやり方を見る"><span>'+esc(e.name)+'</span><em>'+it.sets+'×'+repLabel(e,it.reps)+'</em>'+ic('right','chev')+'</button></li>'; }).join('');
     return '<section class="card today"><div class="row"><span class="eyebrow">実験 No.'+pad3(S.totals.sessions+1)+'</span><span class="est">'+ic('timer')+'約'+c.plan.est+'分</span></div>'
       +'<h2 class="h1">今日の実験</h2><div class="ptags">'+c.plan.parts.map(ptag).join('')+'</div>'
       +'<ol class="exl">'+list+'</ol>'
@@ -1830,7 +2257,7 @@ function exRow(e){
 }
 function exDetailHTML(e){
   const st=S.ex[e.id]||{}, p=PART[e.part], dots='<span class="df">'+[1,2,3,4,5].map(i=>'<i'+(i<=e.df?' class="on"':'')+'></i>').join('')+'</span>';
-  return '<div class="exd"><div class="exd-top">'+figureSVG(e)+'<div class="exd-meta">'
+  return '<div class="exd"><div class="exd-mv">'+moveSVG(e)+'<span class="exd-cap">動きの見本</span></div><div class="exd-top">'+figureSVG(e)+'<div class="exd-meta">'
     +'<div class="ptags">'+ptag(e.part)+e.sub.map(s=>'<span class="ptag sub"><i style="background:'+PART[s].color+'"></i>'+PART[s].name+'</span>').join('')+'</div>'
     +'<p class="kv"><span>器具</span><b>'+EQLABEL[e.eq]+'</b></p><p class="kv"><span>難しさ</span>'+dots+'</p>'
     +'<p class="kv"><span>いまの目安</span><b>'+repLabel(e,targetReps(e))+'</b></p>'
@@ -2257,7 +2684,7 @@ ACT['ob-next']=()=>{
 };
 
 /* ---------- 7. 実験（筋トレ）の画面 ---------- */
-const W={open:false,phase:'list',reps:0,endAt:0,total:0,timer:null,prep:false,side:0,next:'',result:null,lastTick:0};
+const W={open:false,phase:'list',reps:0,endAt:0,total:0,timer:null,prep:false,side:0,next:'',nextId:'',nextNew:false,result:null,lastTick:0};
 let wakeLock=null;
 function wakeOn(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ wakeLock=l; },()=>{}); }catch(e){} }
 function wakeOff(){ try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock=null; }
@@ -2317,8 +2744,18 @@ function completeSet(){
   if(!more&&!seekNext()){ stopTimer(); W.phase='feel'; renderWk(); return; }
   const nx=curItem();
   W.next=more?x.e.name+'（セット '+(pr.sets[x.i].length+1)+' / '+x.it.sets+'）':nx.e.name+'（セット 1 / '+nx.it.sets+'）';
+  W.nextId=nx.e.id; W.nextNew=!more;
   W.reps=nx.it.reps;
   W.phase='rest'; renderWk(); startTimer(restSec(x.e));
+}
+// やり方とコツ（押すと、種目のくわしい説明が開く）
+const howCard=e=>'<button class="how-c" data-act="ex" data-id="'+e.id+'"><span class="how-c-t"><span>'+esc(e.how)+'</span><small>'+ic('info')+esc(e.tip)+'</small></span>'+ic('right','chev')+'</button>';
+const tipLine=e=>'<p class="tip-l">'+ic('info')+'<span>'+esc(e.tip)+'</span></p>';
+// 秒を数えているあいだに見せる、姿勢の図とコツ
+const poseCard=e=>'<div class="nx-c"><span class="nx-mv">'+moveSVG(e)+'</span><span class="nx-t"><small>'+ic('info')+esc(e.tip)+'</small></span></div>';
+function nextHint(){
+  const e=EXM[W.nextId]; if(!e) return '';
+  return W.nextNew?'<button class="nx-c" data-act="ex" data-id="'+e.id+'"><span class="nx-mv">'+moveSVG(e)+'</span><span class="nx-t"><span>'+esc(e.how)+'</span><small>'+ic('info')+esc(e.tip)+'</small></span></button>':tipLine(e);
 }
 const wkTop=(mid,right)=>'<div class="wk-top"><button class="icobtn" data-act="wk-close" aria-label="閉じる">'+ic('close')+'</button>'+mid+(right||'<span class="sp"></span>')+'</div>';
 function wkProg(){
@@ -2331,8 +2768,8 @@ function wkHTML(){
   if(W.phase==='list'){
     return wkTop('<div class="wk-ttl"><span class="eyebrow">実験 No.'+pad3(S.totals.sessions+1)+'</span><b>今日のメニュー</b></div>','<span class="est">'+ic('timer')+'約'+c.plan.est+'分</span>')
       +'<div class="wk-scroll"><div class="ptags">'+c.plan.parts.map(ptag).join('')+'</div><ol class="wl">'
-      +c.plan.items.map((it,idx)=>{ const e=EXM[it.id]; return '<li class="wl-i"><button class="wl-main" data-act="ex" data-id="'+e.id+'"><i style="background:'+PART[e.part].color+'"></i><span class="wl-t"><b>'+esc(e.name)+'</b><small>'+PART[e.part].name+'・'+it.sets+'セット × '+repLabel(e,it.reps)+'</small></span></button><button class="icobtn sm" data-act="wk-swap" data-i="'+idx+'" aria-label="'+esc(e.name)+'を別の種目に入れ替える">'+ic('swap')+'</button></li>'; }).join('')
-      +'</ol><p class="note">種目を押すと、やり方が見られます。合わない種目は右のボタンで入れ替えられます。</p>'
+      +c.plan.items.map((it,idx)=>{ const e=EXM[it.id]; return '<li class="wl-i"><button class="wl-main" data-act="ex" data-id="'+e.id+'"><span class="wl-mv">'+moveSVG(e)+'</span><span class="wl-t"><b>'+esc(e.name)+'</b><small><i style="background:'+PART[e.part].color+'"></i>'+PART[e.part].name+'・'+it.sets+'セット × '+repLabel(e,it.reps)+'</small><span class="wl-how">'+esc(e.how)+'</span></span></button><button class="icobtn sm" data-act="wk-swap" data-i="'+idx+'" aria-label="'+esc(e.name)+'を別の種目に入れ替える">'+ic('swap')+'</button></li>'; }).join('')
+      +'</ol><p class="note">種目を押すと、コツと効く部位も見られます。合わない種目は右のボタンで入れ替えられます。</p>'
       +'<button class="btn ghost" data-act="wk-reroll">'+ic('swap')+'メニューを作り直す</button>'
       +'<p class="fine">体調がすぐれない日は無理をせず、痛みを感じたら中止してください。</p></div>'
       +'<div class="wk-foot"><button class="btn pri big" data-act="wk-start">'+ic('play')+'実験を始める</button></div>';
@@ -2340,24 +2777,24 @@ function wkHTML(){
   if(W.phase==='work'){
     const x=curItem(), e=x.e, st=S.ex[e.id]||{}, sn=c.prog.sets[x.i].length+1;
     return wkTop(wkProg(),'<button class="icobtn" data-act="wk-skip-ex" aria-label="この種目をとばす">'+ic('skip')+'</button>')
-      +'<div class="wk-mid"><div class="wk-fig">'+figureSVG(e)+'</div>'+ptag(e.part)
+      +'<div class="wk-mid"><div class="wk-fig">'+moveSVG(e)+'</div>'+ptag(e.part)
       +'<h1 class="wk-name">'+esc(e.name)+'</h1><p class="wk-set">セット <b>'+sn+'</b> / '+x.it.sets+'</p>'
       +'<div class="wk-reps"><button class="rbtn" data-act="wk-reps" data-v="'+(e.sec?-5:-1)+'" aria-label="減らす">'+ic('minus')+'</button>'
       +'<div class="wk-num"><b id="wk-reps">'+W.reps+'</b><small>'+(e.each?'左右各':'')+(e.sec?'秒':'回')+'</small></div>'
       +'<button class="rbtn" data-act="wk-reps" data-v="'+(e.sec?5:1)+'" aria-label="増やす">'+ic('plus')+'</button></div>'
       +(e.w?'<div class="wk-kg"><span>重さ</span><button class="rbtn sm" data-act="wk-kg" data-v="-1" aria-label="重さを減らす">'+ic('minus')+'</button><b id="wk-kg">'+(st.kg?st.kg.toFixed(1)+' kg':'未記録')+'</b><button class="rbtn sm" data-act="wk-kg" data-v="1" aria-label="重さを増やす">'+ic('plus')+'</button></div><p class="fine">あと2回できそうな重さが目安です。</p>':'')
-      +'<button class="lnk" data-act="ex" data-id="'+e.id+'">'+ic('info')+'やり方を見る</button></div>'
+      +howCard(e)+'</div>'
       +'<div class="wk-foot">'+(e.sec?'<button class="btn pri big" data-act="wk-count">'+ic('play')+'タイマーを始める</button><button class="btn ghost" data-act="wk-done">計らずに完了にする</button>':'<button class="btn pri big" data-act="wk-done">'+ic('check')+'セット完了</button>')+'</div>';
   }
   if(W.phase==='rest'){
     return wkTop(wkProg())
-      +'<div class="wk-mid is-rest"><span class="eyebrow">休憩</span>'+timerHTML(Math.ceil(W.total/1000))+'<p class="wk-next">つぎ<b>'+esc(W.next)+'</b></p></div>'
+      +'<div class="wk-mid is-rest"><span class="eyebrow">休憩</span>'+timerHTML(Math.ceil(W.total/1000),W.nextNew?'sm':'')+'<p class="wk-next">つぎ<b>'+esc(W.next)+'</b></p>'+nextHint()+'</div>'
       +'<div class="wk-foot"><div class="row gap"><button class="btn sec" data-act="wk-rest-add">+15秒</button><button class="btn pri" data-act="wk-rest-skip">'+ic('skip')+'休憩を終える</button></div></div>';
   }
   if(W.phase==='count'){
     const e=curItem().e;
     return wkTop(wkProg())
-      +'<div class="wk-mid is-rest"><span class="eyebrow">'+(W.prep?(W.side?'反対側の準備':'準備'):(e.each?(W.side?'反対側':'片側'):'キープ'))+'</span>'+timerHTML(W.prep?(W.side?4:3):W.reps,W.prep?'':'run')+'<p class="wk-next"><b>'+esc(e.name)+'</b></p></div>'
+      +'<div class="wk-mid is-rest"><span class="eyebrow">'+(W.prep?(W.side?'反対側の準備':'準備'):(e.each?(W.side?'反対側':'片側'):'キープ'))+'</span>'+timerHTML(W.prep?(W.side?4:3):W.reps,W.prep?'':'run')+'<p class="wk-next"><b>'+esc(e.name)+'</b></p>'+poseCard(e)+'</div>'
       +'<div class="wk-foot"><button class="btn sec" data-act="wk-count-stop">やめる</button></div>';
   }
   if(W.phase==='feel'){
@@ -2389,6 +2826,7 @@ function renderWk(){
   const el=$('#wk-in'); if(!el) return;
   el.innerHTML=wkHTML();
   el.dataset.phase=W.phase;
+  mvKick();
   if(W.phase==='result') playResult();
 }
 function playResult(){
@@ -2471,6 +2909,7 @@ const API={
   load,save,defaults,normalize,startDay,decideType,buildPlan,finishWorkout,restCheckIn,toggleMeal,nutrition,slotTarget,mealPick,mealOptions,
   lvInfo,rankIdx,weekReport,checkWeekly,candidates,initProg,setRestToday,setTrainToday,replanToday,recLeft,isReady,streakNow,swapItem,logWeight,targetReps,avatarSVG,growthAll,
   NATIVE,buzz,restoreNative,remindList,syncRemind,remindAllow,
+  MV,MVD,mvGet,mvFrame,mvDraw,mvSolve,mvBlend,moveSVG,
   shiftDays(n){
     devOffset+=n*86400000;
     try{ sessionStorage.setItem('musclelab.dev',String(devOffset)); }catch(e){}

@@ -7,7 +7,8 @@
 <!-- App Store 用スクリーンショットの台紙。tools/make-screenshots.mjs が開いて撮影する。
      手で開いても見られる（マッスルラボ/ を http で配った状態で）: tools/screenshot-frame.html?iw=440&ih=860&scene=home
      アプリ本体（../index.html）を枠の中に読み込み、確認用の機能（?debug=1 の __mlab）で8週間ぶんの記録を作ってから、場面ごとに操作する。
-     音は鳴らさない（記録を作るときに効果音を OFF にする）。日付は固定（下の FIXED）なので、いつ撮っても同じ内容になる（泡の位置など、動いている部分だけが変わる） -->
+     音は鳴らさない（記録を作るときに効果音を OFF にする）。日付は固定（下の FIXED）なので、いつ撮っても同じ内容になる（泡の位置など、動いている部分だけが変わる）。
+     種目の動きの見本は、決まった瞬間で止めてから撮る（freezeMotion） -->
 <style>
   :root { --bg: #080D18; --mint: #58F0B8; --cyan: #5CC9FF; --muted: #93A0BD; }
   html, body { margin: 0; height: 100%; }
@@ -52,9 +53,9 @@ const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) t
 const SCENES = {
   home: { h: '鍛えた部位が、そのまま育つ', p: '毎日の筋トレで、自分の「分身」を育てよう',
     run: async w => {} },
-  menu: { h: '開くだけで、今日のメニュー', p: '器具と時間に合わせて 全103種目から自動で提案',
+  menu: { h: '開くだけで、今日のメニュー', p: '動きの見本つき。全103種目から自動で提案',
     run: async w => { click(w, '[data-act="wk-open"]'); } },
-  set: { h: '1セットずつ、押して進むだけ', p: '休憩タイマーつき。回数は感想から自動で調整',
+  set: { h: '動きの見本を見ながら、1セットずつ', p: '休憩タイマーつき。回数は感想から自動で調整',
     run: async w => { click(w, '[data-act="wk-open"]'); await sleep(500); click(w, '[data-act="wk-start"]'); } },
   meal: { h: '食事の目安も、毎日わかる', p: 'カロリーとたんぱく質、朝・昼・夜の例まで',
     prep: api => { api.toggleMeal('b'); }, // 朝食だけ記録済みにしておく（記録したときの知らせを写さないため、開き直す前に行う）
@@ -106,6 +107,16 @@ function buildRecord(api, prep) {
   api.save();
 }
 
+// 動きの見本（人形のアニメーション）を、決まった瞬間で止める。動かしたままだと、撮るたびに姿勢が変わる。
+// 止めるのは、はじめの動きの真ん中（腕立て伏せなら、下ろしている途中）。姿勢が1つだけの種目（プランクなど）は、その姿勢
+function freezeMotion(w, api) {
+  w.document.querySelectorAll('svg.mv-live').forEach(svg => {
+    const c = api.mvGet(svg.dataset.mv);
+    svg.classList.remove('mv-live'); // アプリの側の「動かす係」から外す
+    if (c) svg.lastElementChild.innerHTML = api.mvDraw(c, api.mvFrame(c, c.K.length > 1 ? c.st[0].mv / 2 : 0));
+  });
+}
+
 // 撮影する場面を用意する。記録を作ってからアプリを読み込み直し、操作して、少し待つ
 window.setupScene = async name => {
   const sc = SCENES[name];
@@ -122,6 +133,7 @@ window.setupScene = async name => {
   await sleep(600);
   await sc.run(w);
   await sleep(sc.wait || 1400); // 画面の切り替えと、数字が増える動きが終わるのを待つ
+  freezeMotion(w, api);
   const lv = Object.fromEntries(api.PARTS.map(p => [p.id, api.lvInfo(api.S.parts[p.id].exp).lv]));
   return { today: api.today(), type: api.S.cur.type, streak: api.S.streak.cur, rank: api.RANKS[api.rankIdx(api.S.rp)].n, sessions: api.S.totals.sessions, lv,
     sound: api.S.set.sound, sheets: w.document.querySelectorAll('.ov').length };

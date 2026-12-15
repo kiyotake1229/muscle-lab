@@ -6,6 +6,7 @@
 // あわせて、サポートページ（support.html）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる。
 // iOS の起動画面の画像が、iOS の上限に収まる大きさであることも確かめる。
 // iOS アプリの対象端末が iPhone だけのままであることも確かめる（iPad を入れて公開すると、あとから外せない）。
+// 種目ごとの「動きの見本」が全種目にあり、手足が届く・床に沈まない・枠からはみ出さない・途中で関節が飛ばないことも確かめる。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -415,6 +416,87 @@ function startNative(n, profile) {
   const ori = om ? [...om[1].matchAll(/<string>([^<]+)<\/string>/g)].map(x => x[1]) : [];
   ok(ori.length === 1 && ori[0] === 'UIInterfaceOrientationPortrait', `Info.plist の向きが縦向き固定ではない（${ori.join(' / ') || '設定なし'}）`);
   ok(!fs.existsSync(path.join(dir, '..', 'ios-app', 'screenshots', 'ipad-13')), 'ios-app/screenshots/ に iPad 用の画像（ipad-13）が残っている（iPhone 専用なので、App Store には入れない）');
+}
+
+// ---- 9. 動きの見本（docs #0010） ----
+// 全103種目に、人形が動く見本がある。姿勢は数字で書いてあるので、書き間違えると手足が届かなかったり、床に沈んだりする。
+// 目で見なくても分かる崩れを、ここで止める（見た目の確認は tools/motion-gallery.html）。
+{
+  const exIds = new Set(api.EX.map(e => e.id));
+  for (const id of Object.keys(api.MV)) {
+    ok(exIds.has(id), `動きの見本 ${id}: その種目が無い`);
+    const like = api.MV[id].like;
+    if (like) ok(!!api.MV[like] && !api.MV[like].like, `動きの見本 ${id}: もとにする動き（like: ${like}）が無いか、さらに別の動きを指している`);
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let motions = 0;
+  for (const e of api.EX) {
+    const c = api.mvGet(e.id);
+    ok(!!c, `種目 ${e.id}: 動きの見本が無い`);
+    if (!c) continue;
+    motions++;
+    // 姿勢ごと: 手と足首が、決めた位置に届いていること
+    c.K.forEach((K, ki) => {
+      for (let i = 0; i < 2; i++) {
+        if (K.arm[i].ik) ok(dist(K.arm[i].ik, K.J.hn[i]) <= .3, `動き ${e.id}: 姿勢${ki} の手（${i}）が届かない（あと ${dist(K.arm[i].ik, K.J.hn[i]).toFixed(1)}）`);
+        if (K.leg[i].ik && !c.nl) ok(dist(K.leg[i].ik, K.J.an[i]) <= .3, `動き ${e.id}: 姿勢${ki} の足首（${i}）が届かない（あと ${dist(K.leg[i].ik, K.J.an[i]).toFixed(1)}）`);
+      }
+    });
+    ok(c.K.length > 1 || !!e.sec, `動き ${e.id}: 姿勢が1つだけ（止まった絵）なのに、秒を数える種目ではない`);
+    ok(c.T > 0 && c.T <= 12000, `動き ${e.id}: 1周の長さがおかしい（${c.T} ミリ秒）`);
+    // 1周ぶんを細かくたどる: 数になっている・床に沈まない・映す範囲からはみ出さない・ちゃんと動く
+    const v = c.vb, J0 = c.K[0].J;
+    ok(v.length === 3 && v.every(Number.isFinite) && v[2] >= 60 && v[2] <= 110, `動き ${e.id}: 映す範囲がおかしい（${v}）`);
+    let move = 0, sunk = 0, out = 0, nan = false;
+    for (let ms = 0; ms < c.T || ms === 0; ms += 40) {
+      const J = api.mvFrame(c, ms);
+      const pts = [[J.head, 6], [J.p, 3], [J.s0, 3], ...J.el.map(q => [q, 2.6]), ...J.hn.map(q => [q, 2.7]),
+        ...(c.nl ? [] : [...J.kn.map(q => [q, 3.3]), ...J.an.map(q => [q, 2.8]), ...J.toe.map(q => [q, 2.1])])];
+      for (const [q, r] of pts) {
+        if (!Number.isFinite(q[0]) || !Number.isFinite(q[1])) nan = true;
+        sunk = Math.max(sunk, q[1] - 92.6);
+        out = Math.max(out, v[0] - (q[0] - r), (q[0] + r) - (v[0] + v[2]), v[1] - (q[1] - r), (q[1] + r) - (v[1] + v[2]));
+      }
+      for (const k of ['hn', 'an', 'el', 'kn']) for (let i = 0; i < 2; i++) move = Math.max(move, dist(J[k][i], J0[k][i]));
+      move = Math.max(move, dist(J.s0, J0.s0), dist(J.p, J0.p));
+      if (c.K.length < 2) break;
+    }
+    ok(!nan, `動き ${e.id}: 関節の位置が数にならない`);
+    ok(sunk <= 0, `動き ${e.id}: 体が床の下に出る（${sunk.toFixed(1)}）`);
+    ok(out <= 0, `動き ${e.id}: 映す範囲からはみ出す（${out.toFixed(1)}）`);
+    if (c.K.length > 1) ok(move >= 3, `動き ${e.id}: ほとんど動かない（${move.toFixed(1)}）`);
+    // 姿勢と姿勢のあいだで、関節が急に飛ばないこと（ひじ・ひざの曲がる向きが途中で裏返ると飛ぶ）
+    let jump = 0;
+    if (c.K.length > 1) for (const st of c.st) {
+      let prev = null;
+      for (let i = 0; i <= 40; i++) {
+        const J = api.mvSolve(c, api.mvBlend(c.K[st.a], c.K[st.b], i / 40));
+        if (prev) for (const k of ['el', 'hn', 'kn', 'an']) for (let s = 0; s < 2; s++) {
+          if (c.nl && (k === 'kn' || k === 'an')) continue;
+          jump = Math.max(jump, dist(J[k][s], prev[k][s]));
+        }
+        prev = J;
+      }
+    }
+    ok(jump <= 6, `動き ${e.id}: 途中で関節が飛ぶ（1コマで ${jump.toFixed(1)}）`);
+    // 絵として出したもの
+    const svgs = [api.moveSVG(e), ...c.K.map((K, i) => api.moveSVG(e, { k: i }))];
+    for (const svg of svgs) {
+      const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1] || '';
+      ok(/^<svg class="mv/.test(svg) && svg.endsWith('</svg>') && !/NaN|undefined|Infinity/.test(svg), `動き ${e.id}: 絵の中身がおかしい`);
+      ok(vb.split(' ').length === 4 && vb.split(' ').every(x => Number.isFinite(Number(x))), `動き ${e.id}: 絵の映す範囲（viewBox）がおかしい（${vb}）`);
+      ok(svg.includes('data-mv="' + e.id + '"') && svg.includes('aria-label="' + e.name + ' の動き"'), `動き ${e.id}: 絵に種目の名前が付いていない`);
+    }
+  }
+  ok(motions === api.EX.length && Object.keys(api.MV).length === api.EX.length, `動きの見本の数が種目の数と合わない（種目 ${api.EX.length}／書いてある動き ${Object.keys(api.MV).length}／描ける動き ${motions}）`);
+  // 画面のつなぎ: メニュー・セット・休憩・くわしい説明に図を出し、出したあとに動かし始めていること
+  const src = m[1];
+  ok(/class="wl-mv">'\+moveSVG\(e\)/.test(src) && src.includes('class="wl-how"'), '今日のメニューの行に、動きの図とやり方の文が出ていない');
+  ok(/class="wk-fig">'\+moveSVG\(e\)/.test(src) && /\+howCard\(e\)\+/.test(src), 'セットの画面に、動きの図とやり方のカードが出ていない');
+  ok(/\+nextHint\(\)\+/.test(src) && /\+poseCard\(e\)\+/.test(src), '休憩の画面（つぎの種目）か、秒を数える画面に、動きの図が出ていない');
+  ok(/class="exd-mv">'\+moveSVG\(e\)/.test(src), '種目のくわしい説明に、動きの図が出ていない');
+  ok(/el\.innerHTML=wkHTML\(\);[\s\S]{0,80}mvKick\(\)/.test(src), '実験の画面を描いたあとに、動きの図を動かし始めていない（mvKick）');
+  ok(/SHEETS\.push\(el\);[\s\S]{0,160}mvKick\(\)/.test(src) && /function setSheet\([^)]*\)\{[^}]*mvKick\(\)/.test(src), 'シートを開いたあとに、動きの図を動かし始めていない（mvKick）');
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);
