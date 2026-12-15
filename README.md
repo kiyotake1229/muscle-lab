@@ -62,7 +62,7 @@
   docs/               開発ドキュメント（ルールは docs/README.md）
   tools/
     check.mjs         ルール部分の自動チェック（node tools/check.mjs）
-    motion-gallery.html    種目の動きの見本を一覧で見るページ（確認用。ローカルで配って開く。#0010）
+    motion-gallery.html    種目の動きの見本を一覧で見るページ（確認用。ローカルで配るか、公開中のサイトで開く。#0010）
     make-artifact.sh  Claude Artifact に載せる版を作る
     make-icons.sh     icon.svg から PNG を作り直す（iOS アプリ用の元画像 ios-app/assets/ も作る）
     make-screenshots.mjs   App Store 用のスクリーンショットを作る（node tools/make-screenshots.mjs。要 Google Chrome）
@@ -100,7 +100,7 @@ node tools/check.mjs
 
 画面を使わずに、メニュー作り・回復・レベル・食事の目安・研究発表を、設定の全組み合わせ（135通り × 77日ぶん）で確かめる。最後に、iOS アプリの中だけ動く部分（記録の控え・触覚・お知らせの予約）を、Capacitor を模した環境で確かめる。2026-11-19 に実行して PASS 207,906 項目（うち 50 項目が iOS アプリ向け）。項目数は実行する日によって少し変わる（その日のメニューが日付で決まるため。2026-11-20 は 207,762 項目）。見るのは、失敗（FAIL）が 0 件であること。あわせて、サポートページ（`support.html`）と、アプリの中からのリンク・計算式の出典が消えていないことも確かめる（#0006 で 17 項目を追加。2026-12-14 は PASS 207,791 項目・FAIL 0）。iOS の起動画面の画像が大きすぎないことも確かめる（#0008 で 8 項目を追加。2026-12-15 は PASS 207,559 項目・FAIL 0）。iOS アプリの対象の端末が iPhone だけのままであることも確かめる（#0009 で 5 項目を追加。2026-12-15 は PASS 207,564 項目・FAIL 0）。種目の動きの見本が全種目にあり、手足が届く・床に沈まない・映す範囲からはみ出さない・途中で関節が飛ばないことも確かめる（#0010 で約 2,500 項目を追加。2026-12-15 は PASS 210,067 項目・FAIL 0）。
 
-動きの見本の見た目は、http://localhost:8821/tools/motion-gallery.html で確かめる（全種目の一覧。`?id=c_push&strip=6` でコマ送り、`?still=1` で止め絵。開き方は #0010）。種目を足したら、`index.html` の `MV` に動きを1行足す（無いと自動チェックが失敗する）。
+動きの見本の見た目は、http://localhost:8821/tools/motion-gallery.html で確かめる（全種目の一覧。`?id=c_push&strip=6` でコマ送り、`?still=1` で止め絵。開き方は #0010）。公開中のものは https://kiyotake1229.github.io/muscle-lab/tools/motion-gallery.html で開ける。種目を足したら、`index.html` の `MV` に動きを1行足す（無いと自動チェックが失敗する）。
 
 今日のメニューかセットの画面の見た目を変えたときは、スクリーンショットも作り直す（`node tools/make-screenshots.mjs home menu set`）。
 
@@ -169,7 +169,7 @@ bash tools/make-artifact.sh 出力先.html
 - [ ] iPhone の Safari で「ホーム画面に追加」して、アイコンと全画面表示を確かめる
 - [x] iOS アプリのプロジェクト作成（Capacitor 7。ローカル通知・触覚・記録の控え・申告）— 2026-11-19（#0004）
 - [x] この変更（#0004）のコミットと push — 2026-11-20（コミット `0c0f5cf`。公開中の Web 版も新しい本体に入れ替わり、内蔵ブラウザで動作を確認済み）
-- [x] iOS のビルド確認（GitHub Actions）— 2026-11-20 に成功（[実行 44551088212](https://github.com/kiyotake1229/muscle-lab/actions/runs/44551088212)。Xcode 26.6。シミュレータ向け Debug と実機向け Release の署名なしビルド、できたアプリに入った申告の点検まで）。UIScene 対応（#0005）のあとも成功（2026-12-14。[実行 49311895525](https://github.com/kiyotake1229/muscle-lab/actions/runs/49311895525)）。起動画面の修正（#0008）のあとも成功（2026-12-15。[実行 49316820869](https://github.com/kiyotake1229/muscle-lab/actions/runs/49316820869)）。iPhone 専用にした（#0009）あとも成功（2026-12-15。[実行 49441697890](https://github.com/kiyotake1229/muscle-lab/actions/runs/49441697890)）
+- [x] iOS のビルド確認（GitHub Actions）— 2026-11-20 に成功（[実行 44551088212](https://github.com/kiyotake1229/muscle-lab/actions/runs/44551088212)。Xcode 26.6。シミュレータ向け Debug と実機向け Release の署名なしビルド、できたアプリに入った申告の点検まで）。UIScene 対応（#0005）のあとも成功（2026-12-14。[実行 49311895525](https://github.com/kiyotake1229/muscle-lab/actions/runs/49311895525)）。起動画面の修正（#0008）のあとも成功（2026-12-15。[実行 49316820869](https://github.com/kiyotake1229/muscle-lab/actions/runs/49316820869)）。iPhone 専用にした（#0009）あとも成功（2026-12-15。[実行 49441697890](https://github.com/kiyotake1229/muscle-lab/actions/runs/49441697890)）。動きの見本を足した（#0010）あとも成功（2026-12-15。[実行 49484577892](https://github.com/kiyotake1229/muscle-lab/actions/runs/49484577892)）
 - [x] iOS のシミュレータでの確認 — 2026-12-14（#0005。Xcode 27.2 でビルドし、iPhone 17・iOS 27.2 で、起動・はじめての設定・実験・食事・設定・通知の許可と予約と受け取り・控えからの復元まで）
 - [ ] iOS の実機での確認（起動画面、振動、通知の音、ロック画面での通知の見え方、署名をつけたビルド）。岩崎さんのビルド時に見てもらう。iPad に入れたときの表示（iPhone 用の表示のまま出る）も未確認
 - [x] サポートとプライバシーポリシーのページ（`support.html`）と、アプリの設定からそのページを開くリンク — 2026-12-14（#0006。審査ガイドライン 1.5 と 5.1.1。問い合わせ先は GitHub の Issues。メールアドレスは載せていない）
@@ -178,7 +178,7 @@ bash tools/make-artifact.sh 出力先.html
 - [x] 起動のときに画面が真っ黒になる不具合の修正 — 2026-12-15（#0008。起動画面の画像を 2048×2048 に。シミュレータでフラスコの絵が出ることを確認）
 - [x] iPhone 専用にする — 2026-12-15（#0009。清武の判断。iPad を入れて公開すると、あとから外せないため、最初は iPhone だけにした。自動チェックとビルド確認に点検を足した）
 - [x] 種目の動きの見本 — 2026-12-15（#0010。清武の依頼。全103種目。内蔵ブラウザ・画面なしの Chrome・iOS のシミュレータで確認。スクリーンショットも3場面を作り直した）
-- [ ] 動きの見本を清武が見て、動きが違うと感じる種目が無いかを確かめる（姿勢は Claude が数字で描いた。直し方は #0010）
+- [ ] 動きの見本を清武が見て、動きが違うと感じる種目が無いかを確かめる（姿勢は Claude が数字で描いた。全種目の一覧は https://kiyotake1229.github.io/muscle-lab/tools/motion-gallery.html 。直し方は #0010）
 - [ ] iPhone Duo（折りたたみの iPhone）での表示の確認と、iPhone Duo 用のスクリーンショット（Apple の資料では、2027年4月から、iOS 27.1 以降の SDK でビルドするアプリに必須。それより前に申請するなら不要）
 - [ ] App Store 申請（岩崎さん。年齢制限は 9+ になる。手順と下書きは `ios-app/岩崎さんへの引き渡し手順.md`）
 
