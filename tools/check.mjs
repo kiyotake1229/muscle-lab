@@ -7,6 +7,7 @@
 // iOS の起動画面の画像が、iOS の上限に収まる大きさであることも確かめる。
 // iOS アプリの対象端末が iPhone だけのままであることも確かめる（iPad を入れて公開すると、あとから外せない）。
 // 種目ごとの「動きの見本」が全種目にあり、手足が届く・床に沈まない・枠からはみ出さない・途中で関節が飛ばないことも確かめる。
+// 記録の控えのお知らせ（7日たって記録が増えていたら出す・「あとで」で3日あける・書き出すと消える）も確かめる。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -497,6 +498,80 @@ function startNative(n, profile) {
   ok(/class="exd-mv">'\+moveSVG\(e\)/.test(src), '種目のくわしい説明に、動きの図が出ていない');
   ok(/el\.innerHTML=wkHTML\(\);[\s\S]{0,80}mvKick\(\)/.test(src), '実験の画面を描いたあとに、動きの図を動かし始めていない（mvKick）');
   ok(/SHEETS\.push\(el\);[\s\S]{0,160}mvKick\(\)/.test(src) && /function setSheet\([^)]*\)\{[^}]*mvKick\(\)/.test(src), 'シートを開いたあとに、動きの図を動かし始めていない（mvKick）');
+}
+
+// ---- 10. 記録の控えのお知らせ（docs #0012） ----
+// 記録は端末の中だけにあるので、控え（書き出し）を忘れないよう、ラボの画面で知らせる。
+// 出しすぎても出なくても困るので、出る日・出ない日を日付を進めながら確かめる（画面そのものは tools/check-live.mjs）。
+{
+  const BK0 = '{"at":null,"n":0,"later":null}';
+  api.reset();
+  ok(JSON.stringify(api.defaults().bk) === BK0, '新しい記録に、控えの欄（bk）が無い');
+  // 前の版の記録（控えの欄が無い）や、壊れた値でも読める
+  const old = api.defaults(); delete old.bk; old.onboarded = true;
+  ok(JSON.stringify(api.normalize(old).bk) === BK0, '控えの欄が無い記録を読んだときに、欄が足されない');
+  const bad = api.defaults(); bad.bk = { at: 'きのう', n: -3, later: 20261216 };
+  ok(JSON.stringify(api.normalize(bad).bk) === BK0, '控えの欄の壊れた値が直らない');
+  const good = api.defaults(); good.bk = { at: '2026-12-01', n: 5, later: '2026-12-10' };
+  ok(JSON.stringify(api.normalize(good).bk) === '{"at":"2026-12-01","n":5,"later":"2026-12-10"}', '控えの欄の正しい値が変わってしまう');
+
+  const begin = () => { api.reset(); const S = api.defaults(); S.onboarded = true; api.S = api.normalize(S); api.startDay(); };
+  const record = () => { api.startDay(); if (api.S.cur.type === 'train') api.simulate('ok'); else api.restCheckIn(); };
+  const next = () => { api.shiftDays(1); api.startDay(); };
+  // 前の版でつけた記録（控えの欄が無い。実験・回復・食事・体重が入っている）を読んでも、ほかの欄は1つも変わらない
+  {
+    const flat = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x);
+    begin();
+    for (let i = 0; i < 9; i++) { record(); api.SLOTS.slice(0, 1 + i % 3).forEach(sl => api.toggleMeal(sl.id)); if (i % 3 === 0) api.logWeight(62 + i * 0.1); next(); }
+    const prev = JSON.parse(JSON.stringify(api.S)); delete prev.bk;
+    const read = JSON.parse(JSON.stringify(api.normalize(JSON.parse(JSON.stringify(prev)))));
+    const bk = JSON.stringify(read.bk); delete read.bk;
+    ok(Object.keys(prev.days).length >= 9 && prev.weights.length === 3 && prev.totals.sessions > 0, '前の版の記録を作れていない（点検の前提）');
+    ok(flat(read) === flat(prev) && bk === BK0, '控えの欄が無い記録を読むと、ほかの欄が変わる');
+  }
+  // 記録が1日も無ければ、何日たっても出さない
+  begin();
+  ok(!api.backupInfo().show && api.backupInfo().fresh === 0, '記録が無いのに、控えのお知らせが出る');
+  api.shiftDays(30); api.startDay();
+  ok(!api.backupInfo().show && !api.backupInfo().due, '記録が1日も無いまま日がたっただけで、控えのお知らせが出る');
+  // 使い始めてから BK_EVERY 日は出さず、その日から出す
+  begin(); record();
+  ok(api.backupInfo().fresh === 1 && !api.backupInfo().show, '使い始めた日に、控えのお知らせが出る');
+  for (let i = 1; i < api.BK_EVERY; i++) { next(); record(); ok(!api.backupInfo().show, `使い始めて ${i}日目に、控えのお知らせが出る`); }
+  next();
+  let b = api.backupInfo();
+  ok(b.show && b.due && b.at === null && b.since === api.BK_EVERY && b.fresh === api.BK_EVERY, `使い始めて ${api.BK_EVERY}日たっても、控えのお知らせが出ない（${JSON.stringify(b)}）`);
+  // 「あとで」を押すと BK_LATER 日のあいだ出さない
+  api.S.bk.later = api.today();
+  ok(!api.backupInfo().show && api.backupInfo().due, '「あとで」を押したのに、お知らせが消えない');
+  for (let i = 1; i < api.BK_LATER; i++) { next(); ok(!api.backupInfo().show, `「あとで」から ${i}日で、お知らせが戻る`); }
+  next();
+  ok(api.backupInfo().show, `「あとで」から ${api.BK_LATER}日たっても、お知らせが戻らない`);
+  // 控えを取ると消えて、取った日が保存される
+  record();
+  const n = api.doneDays();
+  api.markBackup();
+  b = api.backupInfo();
+  ok(!b.show && !b.due && b.fresh === 0 && b.since === 0 && api.S.bk.at === api.today() && api.S.bk.n === n && api.S.bk.later === null, '控えを取ったのに、お知らせの状態が変わらない');
+  ok(JSON.parse(store['musclelab.v1']).bk.at === api.today(), '控えを取った日が保存されていない');
+  // 記録が増えていないあいだは、何日たっても出さない
+  api.shiftDays(api.BK_EVERY + 5); api.startDay();
+  ok(!api.backupInfo().show && api.backupInfo().fresh === 0, '記録が増えていないのに、控えのお知らせが出る');
+  // 記録が増えたら出す
+  record();
+  b = api.backupInfo();
+  ok(b.show && b.fresh === 1 && b.at !== null && b.since === api.BK_EVERY + 5, '控えのあとに記録が増えたのに、お知らせが出ない');
+  // 端末の時計が戻っても、おかしな日数にならない
+  api.shiftDays(-60);
+  b = api.backupInfo();
+  ok(b.since === 0 && !b.show, '時計が戻ったときに、控えのお知らせの日数がおかしくなる');
+  api.reset();
+  // 画面のつなぎ
+  const src = m[1];
+  ok(src.includes('const cardsHTML=()=>todayCard()+backupCard()+'), 'ラボの画面に、控えのお知らせのカードがつながっていない');
+  ok(/const copied=\(\)=>\{\s*markBackup\(\);/.test(src) && src.includes('navigator.clipboard.writeText(ta.value).then(copied,fallback)'), '「コピーする」で、控えを取った日を覚えていない');
+  ok(/startDay\(\);\s*S\.bk=\{at:today\(\),n:doneDays\(\),later:null\};/.test(src), '記録を読み込んだときに、控えを取った日を覚えていない');
+  ok(src.includes('id="bk-st"') && src.includes('data-act="bk-later"') && src.includes('id="bk-card"'), '設定の画面の控えの日付か、お知らせのカード・「あとで」のボタンが無い');
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);

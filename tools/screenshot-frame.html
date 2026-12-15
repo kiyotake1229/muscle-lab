@@ -104,7 +104,7 @@ function buildRecord(api, prep) {
   if (api.S.cur.type !== 'train') api.setTrainToday(); // 撮影する日は実験の日にする
   if (prep) prep(api);
   api.pending.week = null; api.pending.rank = null;    // 研究発表・ランクアップの知らせは出さない
-  api.save();
+  api.markBackup();                                    // 記録の控えのお知らせも出さない（控えを取ったことにする。保存もここで行う）
 }
 
 // 動きの見本（人形のアニメーション）を、決まった瞬間で止める。動かしたままだと、撮るたびに姿勢が変わる。

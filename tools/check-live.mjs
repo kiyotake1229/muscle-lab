@@ -3,7 +3,8 @@
 //         画面の写真も残すとき: node tools/check-live.mjs <画像の出力先のフォルダ>
 //         ローカルで配っている版を確かめるとき: node tools/check-live.mjs http://localhost:8821/
 // 見るもの: 公開中の本体が手元と同じ → はじめての設定 → 種目の説明と動きの見本 → 実験を最後のセットまで → 記録がつく
-//           → 開き直しても残る → 通信なしで開ける → 記録の書き出しと読み込み → まわりのファイル → ページのエラーが無い
+//           → 開き直しても残る → 通信なしで開ける → 記録の書き出しと読み込み → 記録の控えのお知らせ（docs #0012）
+//           → まわりのファイル → ページのエラーが無い
 // しくみ: Chrome を画面なし・音なし（--mute-audio）で起動し、毎回あたらしい一時フォルダを Chrome の保存場所にして、
 //         公開中のページのボタンを順に押す。記録はその一時フォルダの中にだけできて、終わると消える。
 //         ふだん使っているブラウザや端末の記録には触らない。外部に送るものも無い（公開中のページを読むだけ）。
@@ -54,7 +55,8 @@ const HELP = `const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=s=>docum
   const click=async(s,wait)=>{ const el=$(s); if(!el) throw new Error('ボタンが無い: '+s); el.click(); await sleep(wait||260); };
   const M=window.__mlab;`;
 const ev = async body => {
-  const r = await send('Runtime.evaluate', { expression: `(async()=>{ ${HELP} ${body} })()`, awaitPromise: true, returnByValue: true });
+  // userGesture: 人が押したのと同じ扱いにする（「コピーする」は、人の操作の中でしか動かない）
+  const r = await send('Runtime.evaluate', { expression: `(async()=>{ ${HELP} ${body} })()`, awaitPromise: true, returnByValue: true, userGesture: true });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 };
@@ -78,6 +80,9 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  // 「コピーする」を確かめるために、この一時の Chrome の中だけ、クリップボードへの書き込みを許す（画面なしの Chrome は、そのままだと断る）
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await send('Browser.grantPermissions', { origin: new URL(BASE).origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
   console.log('確かめる場所: ' + BASE);
 
   console.log('0. 公開中の本体が、手元の index.html と同じか');
@@ -161,8 +166,9 @@ try {
   await nav(BASE + '?debug=1');
   r = await ev(`await click('[data-act="settings"]', 700); await click('[data-act="export"]', 600);
     const E=$('#ex-ta').value; let o=null; try{ o=JSON.parse(E); }catch(e){}
-    return {E, okJson:!!o, same:E===JSON.stringify(M.S), len:E.length};`);
+    return {E, okJson:!!o, same:E===JSON.stringify(M.S), len:E.length, st:(($('#bk-st')||{}).innerText||''), card:!!$('#bk-card')};`);
   check('書き出した文字が、いまの記録と同じ内容', r.okJson && r.same, r.len + ' 文字');
+  check('使い始めた日は、控えのお知らせを出さない（設定には「まだ書き出していません」と出る）', !r.card && /まだ書き出していません/.test(r.st), r.st);
   const E = r.E;
   await ev(`M.reset(); return 1;`);   // 一時フォルダの中の記録を消して、別の端末のつもりにする
   await nav(BASE + '?debug=1');
@@ -173,7 +179,37 @@ try {
     const S=M.S; return {fresh, name:S.profile.name, sessions:S.totals.sessions, done:!!(S.days[${JSON.stringify(today)}]||{}).done, sum:Object.values(S.parts).reduce((a,p)=>a+p.exp,0), sheets:$$('.ov').length, stored:JSON.parse(localStorage.getItem('musclelab.v1')).profile.name};`);
   check('消した状態（別の端末のつもり）に読み込むと、記録が戻る', r.fresh && r.name === NAME && r.sessions === 1 && r.done && r.sum === after.sum && r.stored === NAME, r);
 
-  console.log('8. まわりのファイル');
+  console.log('8. 記録の控えのお知らせ（日付を進めて確かめる。進めるのは、この一時フォルダの中の時計だけ）');
+  // 読み込んだ直後は「控えがある」扱い。7日進めて記録を1日足すと、お知らせが出る
+  const closeAll = `while($('.ov')){ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sleep(450); }`;
+  r = await ev(`${closeAll}
+    const first={at:M.S.bk.at, n:M.S.bk.n, card:!!$('#bk-card'), today:M.today()};
+    M.shiftDays(7); await sleep(900); ${closeAll}
+    const quiet=!$('#bk-card');                       // 記録が増えていないので、まだ出ない
+    if(M.S.cur.type==='train') M.simulate('ok'); else M.restCheckIn();
+    M.pending.week=null; M.pending.rank=null; M.shiftDays(0); await sleep(900); ${closeAll}
+    const c=$('#bk-card'); const shown=!!c, text=c?c.innerText.replace(/\\s+/g,' '):'';
+    await click('#bk-card [data-act="bk-later"]', 600);
+    const later=!$('#bk-card')&&M.S.bk.later===M.today();
+    M.shiftDays(3); await sleep(900); ${closeAll}
+    return {first, quiet, shown, text, later, back:!!$('#bk-card'), info:M.backupInfo()};`);
+  check('読み込んだ直後は「控えがある」扱いで、お知らせを出さない', r.first.at === r.first.today && r.first.n === 1 && !r.first.card, r.first);
+  check('7日たっても、記録が増えていなければ出さない', r.quiet === true);
+  check('7日たって記録が増えると、ラボの画面にお知らせが出る', r.shown && /控え/.test(r.text) && /前回/.test(r.text), r.text.slice(0, 80));
+  check('「あとで」を押すと消えて、3日後にもう一度出る', r.later && r.back, r.info);
+  await shot('8-backup');
+  await ev(`await click('#bk-card [data-act="export"]', 700); return 1;`);
+  r = await ev(`await click('[data-act="copy"]', 900);
+    const marked=M.S.bk.at===M.today()&&M.S.bk.n===M.doneDays()&&M.S.bk.later===null;
+    const saved=JSON.parse(localStorage.getItem('musclelab.v1')).bk.at===M.today();
+    ${closeAll}
+    const gone=!$('#bk-card');
+    await click('[data-act="settings"]', 700); const st=(($('#bk-st')||{}).innerText||''); ${closeAll}
+    return {marked, saved, gone, st, toast:(($('#toast')||{}).innerText||'')};`);
+  check('「記録を書き出す」→「コピーする」で、お知らせが消える', r.marked && r.saved && r.gone, { marked: r.marked, saved: r.saved, gone: r.gone, toast: r.toast });
+  check('設定の画面に、最後に書き出した日が出る', /最後に書き出したのは .+（今日）です/.test(r.st), r.st);
+
+  console.log('9. まわりのファイル');
   for (const f of ['manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon.svg', 'support.html']) {
     const res = await fetch(BASE + f + '?t=' + Date.now(), { cache: 'no-store' });
     check(f + ' が取れる', res.status === 200, res.status + ' ' + (res.headers.get('content-type') || ''));

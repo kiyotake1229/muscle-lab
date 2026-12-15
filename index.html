@@ -914,6 +914,7 @@ function defaults(){
     weights:[],       // 体重の記録 [{d,kg}]
     weeks:{},         // 週ごとの研究発表
     totals:{sessions:0,sets:0,rests:0},
+    bk:{at:null,n:0,later:null},   // 記録の控え: at 最後に書き出した（または読み込んだ）日, n そのときの「記録した日」の数, later 「あとで」を押した日
     set:{sound:true,haptic:true,style:'h',remind:false,remindAt:'19:00'},   // remind・remindAt は iOS アプリのお知らせ（Web では使わない）
   };
 }
@@ -946,12 +947,27 @@ function normalize(o){
   if(!STYLES[s.set.style]) s.set.style='h';
   s.set.remind=s.set.remind===true;
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.set.remindAt)) s.set.remindAt='19:00';
+  const bk=o.bk&&typeof o.bk==='object'?o.bk:{}, isDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+  s.bk={at:isDay(bk.at)?bk.at:null,n:Math.max(0,Math.round(Number(bk.n)||0)),later:isDay(bk.later)?bk.later:null};
   return s;
 }
 const isSave=o=>!!(o&&typeof o==='object'&&o.v===1);
 let loadedOk=false;   // localStorage に読める記録があったか
 function load(){ let o=null; try{ o=JSON.parse(store.get()||'null'); }catch(e){} loadedOk=isSave(o); S=normalize(o); }
 function save(){ const ok=store.set(JSON.stringify(S)); remindSoon(); return ok; }
+// 記録の控え（書き出し）を取るよう、ときどき知らせる。記録は端末の中だけにあるので、控えが無いと、端末やアプリに何かあったときに戻せない。
+// 知らせるのは「前の控え（無ければ使い始めた日）から BK_EVERY 日たち、そのあとに記録した日が1日でも増えた」とき。
+// 「あとで」を押すと BK_LATER 日のあいだ出さない。記録が増えていないあいだは、何日たっても出さない
+const BK_EVERY=7, BK_LATER=3;
+const doneDays=()=>Object.keys(S.days).filter(d=>S.days[d]&&S.days[d].done).length;
+function backupInfo(){
+  const t=today(), b=S.bk, since=Math.max(0,diffDays(b.at||S.created,t));
+  const fresh=Math.max(0,doneDays()-b.n);              // 前の控えのあとに増えた「記録した日」の数
+  const due=fresh>0&&since>=BK_EVERY;
+  const wait=b.later?diffDays(b.later,t):BK_LATER;     // 「あとで」を押してからの日数（時計が戻って先の日付になっていたら、待たない）
+  return {at:b.at,since,fresh,due,show:due&&!(wait>=0&&wait<BK_LATER)};
+}
+function markBackup(){ S.bk={at:today(),n:doneDays(),later:null}; return save(); }
 // iOS アプリの中だけ: localStorage が空（または読めない）のとき、Preferences の控えから記録を戻す。戻したら true
 function restoreNative(){
   if(!NATIVE||loadedOk) return Promise.resolve(false);
@@ -2193,7 +2209,16 @@ function weekCard(){
 function tipCard(){
   return '<section class="memo"><span class="eyebrow">'+ic('leaf')+'研究メモ</span><p>'+TIPS[Math.floor(rnd('tip'+S.cur.date)*TIPS.length)]+'</p></section>';
 }
-const cardsHTML=()=>todayCard()+chargeCard()+weekCard()+tipCard();
+// 記録の控えのお知らせ（backupInfo が「出す」と言ったときだけ）
+const backupLine=()=>{ const b=backupInfo(); return b.at?'最後に書き出したのは '+mdLabel(b.at)+(b.since?'（'+b.since+'日前）':'（今日）')+'です。':'まだ書き出していません。'; };
+function backupCard(){
+  const b=backupInfo(); if(!b.show) return '';
+  return '<section class="card bk" id="bk-card"><div class="row"><span class="eyebrow">'+ic('copy')+'記録の控え</span><span class="small muted">'+(b.at?'前回 '+mdLabel(b.at)+'（'+b.since+'日前）':'まだ取っていません')+'</span></div>'
+    +'<h2 class="h2">記録の控えを取りましょう</h2>'
+    +'<p class="note">'+(b.at?'前回の控えのあとに、'+b.fresh+'日ぶんの記録が増えました。':'ここまでの '+b.fresh+'日ぶんの記録は、この端末の中だけにあります。')+'書き出してメモなどに残しておくと、端末やアプリに何かあっても戻せます。</p>'
+    +'<div class="row gap"><button class="btn sec sm" data-act="bk-later">あとで</button><button class="btn pri sm" data-act="export">'+ic('copy')+'記録を書き出す</button></div></section>';
+}
+const cardsHTML=()=>todayCard()+backupCard()+chargeCard()+weekCard()+tipCard();
 function viewHome(){
   const av=homeAvatar(0);
   return '<div class="stack"><header class="hd" id="hd">'+headHTML()+'</header>'
@@ -2233,6 +2258,7 @@ ACT['rest-check']=()=>{
   toast('回復を記録しました　+'+r.rp+' RP'+(r.streakBonus?'（連続'+r.streak+'日ボーナス +'+r.streakBonus+'）':''));
   flushEvents();
 };
+ACT['bk-later']=()=>{ S.bk.later=today(); save(); sfx.tap(); refreshHome(); toast(BK_LATER+'日後に、もう一度お知らせします'); };
 ACT['rest-today']=()=>{ if(setRestToday()){ sfx.tap(); refreshHome(); } };
 ACT['train-today']=()=>{ if(setTrainToday()){ sfx.tap(); refreshHome(); } else toast('いまは全部位が回復中です'); };
 
@@ -2508,8 +2534,10 @@ function settingsHTML(){
     +'<div class="frow"><span class="fl">'+ic('vib')+'振動</span>'+togHTML('haptic',S.set.haptic,'振動')+'</div>'
     +(NATIVE?remindHTML():'')
     +'<h3 class="h3">記録の引き継ぎ</h3>'
+    +'<p class="note" id="bk-st">'+backupLine()+'</p>'
     +'<div class="col"><button class="btn sec" data-act="export">'+ic('copy')+'記録を書き出す</button><button class="btn sec" data-act="import">記録を読み込む</button><button class="btn ghost danger-t" data-act="reset">すべての記録を消す</button></div>'
     +'<a class="btn ghost" href="'+SUPPORT_URL+'" target="_blank" rel="noopener">'+ic('info')+'サポート・プライバシーポリシー</a>'
+    +'<p class="fine">記録した日が増えると、'+BK_EVERY+'日ごとに、ラボの画面で控え（書き出し）をお知らせします。</p>'
     +'<p class="fine">マッスルラボ v'+VERSION+'<br>記録はこの端末の中だけに保存され、外部には送信されません。トレーニングと食事の内容は一般的な目安です。持病やけがのある方は、医師に相談のうえで行ってください。</p>';
 }
 // お知らせの欄（iOS アプリの中だけ出す。Web・PWA には通知を届けるしくみが無いので出さない）
@@ -2571,8 +2599,14 @@ ACT.export=()=>{
 };
 ACT.copy=()=>{
   const ta=$('#ex-ta'); if(!ta) return;
-  const fallback=()=>{ ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} toast(ok?'コピーしました':'文字を選択しました。長押しでコピーしてください'); };
-  try{ navigator.clipboard.writeText(ta.value).then(()=>toast('コピーしました'),fallback); }catch(e){ fallback(); }
+  // コピーできたら「控えを取った」と覚える（ラボの画面のお知らせが消え、設定の画面の日付が変わる）
+  const copied=()=>{
+    markBackup(); toast('コピーしました。メモなどに貼り付けて保存してください');
+    const st=$('#bk-st'); if(st) st.textContent=backupLine();
+    if(TAB==='home'&&!W.open) refreshHome();
+  };
+  const fallback=()=>{ ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} if(ok) copied(); else toast('文字を選択しました。長押しでコピーしてください'); };
+  try{ navigator.clipboard.writeText(ta.value).then(copied,fallback); }catch(e){ fallback(); }
 };
 ACT.import=()=>{
   sfx.tap();
@@ -2585,7 +2619,9 @@ ACT['import-go']=()=>{
   if(!o||o.v!==1||!o.profile||!o.parts){ toast('読み込めませんでした。書き出した文字をそのまま貼り付けてください'); return; }
   confirmBox('記録を置き換えます','いまの記録は消えて、読み込んだ内容になります。','置き換える',()=>{
     S=normalize(o); S.onboarded=true; S.cur=validCur(S.cur)?S.cur:null;
-    startDay(); save(); syncRemind();
+    startDay();
+    S.bk={at:today(),n:doneDays(),later:null};   // 読み込んだ内容は、貼り付けた文字として手もとにある（＝控えがある）
+    save(); syncRemind();
     while(SHEETS.length) closeSheet();
     go('home'); toast('記録を読み込みました');
   });
@@ -2909,6 +2945,7 @@ const API={
   load,save,defaults,normalize,startDay,decideType,buildPlan,finishWorkout,restCheckIn,toggleMeal,nutrition,slotTarget,mealPick,mealOptions,
   lvInfo,rankIdx,weekReport,checkWeekly,candidates,initProg,setRestToday,setTrainToday,replanToday,recLeft,isReady,streakNow,swapItem,logWeight,targetReps,avatarSVG,growthAll,
   NATIVE,buzz,restoreNative,remindList,syncRemind,remindAllow,
+  BK_EVERY,BK_LATER,doneDays,backupInfo,markBackup,
   MV,MVD,mvGet,mvFrame,mvDraw,mvSolve,mvBlend,moveSVG,
   shiftDays(n){
     devOffset+=n*86400000;
