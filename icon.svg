@@ -1,27 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- 棚に置いたフラスコ。色は面ごとに一色で塗る（光・ぼかし・グラデーションは使わない。docs #0014） -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#18264A"/>
-      <stop offset="1" stop-color="#070B16"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.62" r="0.5">
-      <stop offset="0" stop-color="#58F0B8" stop-opacity="0.42"/>
-      <stop offset="1" stop-color="#58F0B8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7DFFD0"/>
-      <stop offset="1" stop-color="#27BFA0"/>
-    </linearGradient>
+    <clipPath id="r"><rect width="512" height="512" rx="114"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="114" fill="url(#glow)"/>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#101B34"/>
+    <rect y="416" width="512" height="96" fill="#22335C"/>
+    <rect y="416" width="512" height="8" fill="#4A5F93"/>
+  </g>
   <g id="art" transform="translate(256 262) scale(0.84) translate(-256 -262)">
-    <!-- 培養液（フラスコの下半分） -->
-    <path d="M165 292 Q210 270 256 292 T347 292 L402 384 A36 36 0 0 1 371 438 L141 438 A36 36 0 0 1 110 384 Z" fill="url(#liq)"/>
+    <!-- 培養液（フラスコの下半分）と、水面の明るいふち -->
+    <path d="M165 292 Q210 270 256 292 T347 292 L402 384 A36 36 0 0 1 371 438 L141 438 A36 36 0 0 1 110 384 Z" fill="#58F0B8"/>
     <!-- 泡 -->
-    <circle cx="232" cy="238" r="11" fill="#7DFFD0"/>
-    <circle cx="276" cy="196" r="8" fill="#7DFFD0" fill-opacity="0.85"/>
-    <circle cx="244" cy="152" r="6" fill="#7DFFD0" fill-opacity="0.7"/>
+    <circle cx="232" cy="238" r="11" fill="#58F0B8"/>
+    <circle cx="276" cy="196" r="8" fill="#58F0B8"/>
+    <circle cx="244" cy="152" r="6" fill="#58F0B8"/>
     <!-- ダンベル -->
     <g transform="rotate(-16 256 368)" fill="#0B1730">
       <rect x="206" y="358" width="100" height="20" rx="8"/>

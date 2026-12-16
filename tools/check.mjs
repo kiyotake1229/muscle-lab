@@ -8,6 +8,7 @@
 // iOS アプリの対象端末が iPhone だけのままであることも確かめる（iPad を入れて公開すると、あとから外せない）。
 // 種目ごとの「動きの見本」が全種目にあり、手足が届く・床に沈まない・枠からはみ出さない・途中で関節が飛ばないことも確かめる。
 // 記録の控えのお知らせ（7日たって記録が増えていたら出す・「あとで」で3日あける・書き出すと消える）も確かめる。
+// 見た目のルール（共通の CLAUDE.md 11章。ずっと動く動き・光・グラデーション・文字のボタンのアイコンを使わない）が戻っていないことも確かめる。
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -311,7 +312,7 @@ function startNative(n, profile) {
   ok(list.every(x => x.sound === ''), '通知音の指定が無い（iOS では指定が無いと無音になる。空の文字を渡すと標準の通知音になる）');
   ok(list.every((x, i) => x.schedule.at.getHours() === 19 && x.schedule.at.getMinutes() === 0 && Math.round((x.schedule.at.getTime() - new Date(2026, 10, 19, 19, 0, 0).getTime()) / 86400000) === i), '予約の日時が「今日から14日ぶんの19:00」になっていない');
   ok(list.length > 0 && list[0].title === '実験の時間です' && /種目（約\d+分）/.test(list[0].body) && list[0].body.includes(q.api.S.profile.name), '今日のぶんの文面に、今日のメニューが入っていない');
-  ok(list.length > 1 && list[1].body === 'ラボを開いて、今日のメニューを確かめましょう。', '明日以降の文面が想定と違う');
+  ok(list.length > 1 && list[1].body === '今日のメニューができています。', '明日以降の文面が想定と違う');
   ok(q.of('LocalNotifications', 'cancel').length === 1 && q.of('LocalNotifications', 'cancel')[0].arg.notifications.length === 14, '予約し直す前に、前の予約（14件）を取り消していない');
   // 同じ内容なら、呼び直さない
   q.calls.length = 0; await q.api.syncRemind(false);
@@ -572,6 +573,24 @@ function startNative(n, profile) {
   ok(/const copied=\(\)=>\{\s*markBackup\(\);/.test(src) && src.includes('navigator.clipboard.writeText(ta.value).then(copied,fallback)'), '「コピーする」で、控えを取った日を覚えていない');
   ok(/startDay\(\);\s*S\.bk=\{at:today\(\),n:doneDays\(\),later:null\};/.test(src), '記録を読み込んだときに、控えを取った日を覚えていない');
   ok(src.includes('id="bk-st"') && src.includes('data-act="bk-later"') && src.includes('id="bk-card"'), '設定の画面の控えの日付か、お知らせのカード・「あとで」のボタンが無い');
+}
+
+// --- 見た目のルール（共通の CLAUDE.md 11章「AIっぽさを出さない」。docs #0014）: あとから足した画面で戻ってしまわないように見張る ---
+{
+  const src = m[1], css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+  ok(css.length > 10000, '見た目の定義（<style>）を読めない');
+  ok(!/\binfinite\b/.test(css), 'ずっと動き続ける動き（infinite）がある。動くのは、押した時と何かが起きた時だけにする');
+  ok(!/backdrop-filter|blur\(/.test(css) && !/feGaussianBlur|radialGradient/.test(src), '光るぼかし・すりガラスがある');
+  const rest = css.replace(/linear-gradient\((90deg,)?rgba\(8,122,85,\.085\) 1px,transparent 1px\)/g, '')   // 方眼の線
+    .replace(/linear-gradient\(transparent \d+%,var\(--hl\) \d+%\)/g, '')                                  // 蛍光ペン
+    .replace(/repeating-linear-gradient/g, '');                                                             // 記録の無い日の斜線
+  ok(!/linear-gradient\(/.test(rest), 'グラデーションの面がある（使ってよいのは、方眼の線・蛍光ペン・斜線だけ）');
+  ok(!/<(button|a) class="btn[^>]*>'\+ic\(/.test(src), '文字のボタンにアイコンが付いている（文字で分かるなら付けない）');
+  ok(!/ようこそ|ましょう|しよう！|さあ、/.test(src), '宣伝のような言い回しがある');
+  ok(/classList\.add\('down'\)/.test(src) && /\.btn:active,\.btn\.down\{/.test(css), '触れた瞬間に沈むボタンの仕組みが無い');
+  // 判子の音と振動は、紙に当たる瞬間（動きの 65% のところ）に合わせてある
+  const hit = +(src.match(/const STAMP_HIT=([\d.]+)/) || [])[1], dur = +(css.match(/animation:stamp ([\d.]+)s/) || [])[1], at = +(css.match(/@keyframes stamp\{[^@]*?(\d+)%\{scale:\.95\}/) || [])[1];
+  ok(hit > 0 && Math.abs(hit - dur * at / 100) < .005, `判子の音の時刻（${hit}秒）と、動きが紙に当たる時刻（${dur * at / 100}秒）がずれている`);
 }
 
 console.log(`組み合わせ ${combos} 通り × 77日、実験 ${sessionsTotal} 回ぶんを再現`);

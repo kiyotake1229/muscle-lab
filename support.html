@@ -16,9 +16,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-/* アプリ（index.html）と同じ考え方。上の帯はラボの紺、本文はノートの方眼紙（docs #0013） */
+/* アプリ（index.html）と同じ考え方。上の帯はラボの紺、本文はノートの方眼紙に直接書いた書類（docs #0013・#0014）。
+   章は罫線で分ける。箱を並べない・現れる動きは付けない */
 :root{
-  --lab:#080D18; --paper:#F3F5EE; --slip:#FFFFFF; --ink:#0D1526; --muted:#4D596E; --dim:#647084;
+  --lab:#080D18; --paper:#F3F5EE; --ink:#0D1526; --muted:#4D596E; --dim:#647084;
   --line:rgba(13,21,38,.13); --line2:rgba(13,21,38,.3); --mintb:#58F0B8; --link:#1B62C4; --hl:#FFE566;
   --display:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",-apple-system,BlinkMacSystemFont,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
@@ -27,7 +28,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--lab)}
 body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-break:strict;
-  background:linear-gradient(rgba(8,122,85,.085) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,rgba(8,122,85,.085) 1px,transparent 1px) 0 0/22px 100%,var(--paper)}
+  background:linear-gradient(rgba(8,122,85,.055) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,rgba(8,122,85,.055) 1px,transparent 1px) 0 0/22px 100%,var(--paper)}
 a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px;transition:color .2s}
 a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
@@ -42,13 +43,9 @@ nav{display:flex;flex-wrap:wrap;gap:2px 18px;padding:0 0 20px;margin-bottom:22px
 nav a{display:inline-block;padding:5px 0;color:#EEF3FF;text-decoration-color:rgba(160,185,255,.5);font-size:13px;font-weight:700;transition:color .2s,text-decoration-color .2s}
 nav a:hover{color:var(--mintb);text-decoration-color:var(--mintb)}
 nav :focus-visible,header :focus-visible{outline-color:var(--mintb)}
-section{background:var(--slip);border:1px solid var(--line2);border-radius:8px;padding:20px 22px;margin:0 0 16px;scroll-margin-top:16px;animation:rise .5s cubic-bezier(.2,.8,.3,1) backwards}
-section:nth-of-type(2){animation-delay:.05s}
-section:nth-of-type(n+3){animation-delay:.1s}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.lead{border:1.5px solid var(--ink)}
+section{margin:0 0 38px;scroll-margin-top:20px}
 .lead b{background:linear-gradient(transparent 58%,var(--hl) 58%)}
-h2{margin:0 0 12px;font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:.02em;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-feature-settings:"palt"}
+h2{margin:0 0 12px;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:.02em;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-feature-settings:"palt"}
 h3{margin:18px 0 6px;font-size:15px;font-weight:700}
 p,li{margin:0 0 8px}
 ul,ol{padding-left:1.3em;margin:0 0 8px}
@@ -58,10 +55,10 @@ dd{margin:2px 0 0;color:var(--muted)}
 .muted{color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
 .cite{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:4px;border:1px dashed var(--line2)}
-.cta{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:8px;background:var(--mintb);border:1.5px solid var(--ink);color:#062A1E;text-decoration:none;font-family:var(--display);font-weight:800;letter-spacing:.02em;transition:transform .12s,filter .2s}
-.cta:hover{color:#062A1E;filter:brightness(1.06)}
-.cta:active{transform:translateY(1px) scale(.985)}
-.cta svg{width:18px;height:18px;flex:none}
+/* 押すと沈むボタン（アプリの .btn.pri と同じ） */
+.cta{display:inline-block;margin-bottom:3px;padding:11px 20px;border-radius:8px;background:var(--mintb);border:1px solid #1F9A70;box-shadow:0 3px 0 #1F9A70;color:#062A1E;text-decoration:none;font-family:var(--display);font-weight:800;letter-spacing:.02em;transition:transform .08s,box-shadow .08s}
+.cta:hover{color:#062A1E}
+.cta:active{transform:translateY(3px);box-shadow:0 0 0 #1F9A70}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;white-space:nowrap;padding-right:14px}
@@ -94,7 +91,7 @@ footer a{color:var(--muted)}
     <h2>マッスルラボとは</h2>
     <p><b>鍛えた部位が、そのまま育つ。</b> 培養カプセルの中にいる自分の「分身」を、毎日の筋トレで育てるアプリです。開くとその日の筋トレメニュー（今日の実験）と食事の目安が出て、やった分だけ、鍛えた部位が目に見えて太くなります。</p>
     <p>休む日も「回復日」として記録でき、連続日数は続きます。アカウント登録・広告・課金はありません。</p>
-    <p><a class="cta" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.6 14.5h8.8"/></svg>ブラウザで使う</a></p>
+    <p><a class="cta" href="./">ブラウザで使う</a></p>
   </section>
 
   <section id="howto">
@@ -111,7 +108,7 @@ footer a{color:var(--muted)}
     <h3>しくみ</h3>
     <table>
       <tr><th>部位</th><td>胸・背中・脚・腹・肩・腕 の6つ。部位ごとにレベルがあり、分身の体つきに反映されます</td></tr>
-      <tr><th>回復</th><td>鍛えた部位は「回復中」になり、2日（腹は1日）たつまでメニューに入りません。ホームでは、回復中の部位がオレンジ色に光ります</td></tr>
+      <tr><th>回復</th><td>鍛えた部位は「回復中」になり、2日（腹は1日）たつまでメニューに入りません。ホームでは、回復中の部位がオレンジ色になります</td></tr>
       <tr><th>種目</th><td>全103種目（自重49・ダンベル27・ジム27）。器具の設定と、部位のレベルで出る種目が決まります</td></tr>
       <tr><th>研究ランク</th><td>実験・回復の記録・食事の記録でポイントがたまり、見習い研究員から名誉所長まで8段階。上がると培養液の色とカプセルの土台が変わります</td></tr>
       <tr><th>研究発表</th><td>毎週月曜に、前の週の成果を S〜C で判定します</td></tr>

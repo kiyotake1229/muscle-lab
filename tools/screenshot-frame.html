@@ -12,7 +12,7 @@
      音は鳴らさない（記録を作るときに効果音を OFF にする）。日付は固定（下の FIXED）なので、いつ撮っても同じ内容になる（泡の位置など、動いている部分だけが変わる）。
      種目の動きの見本は、決まった瞬間で止めてから撮る（freezeMotion） -->
 <style>
-  /* 見た目はアプリ本体と同じ考え方（docs #0013）: 上はラボの紺、下はノートの方眼紙。見出しの上の札は、アプリの中のラベルのテープと同じ形 */
+  /* 見た目はアプリ本体と同じ考え方（docs #0013・#0014）: 上はラボの紺、下はノートの方眼紙。見出しの上の札は、アプリの中のラベルのテープと同じ形 */
   :root { --lab: #080D18; --paper: #F3F5EE; --ink: #0D1526; --fg: #EEF3FF; --muted: #9AA7C2; }
   html, body { margin: 0; height: 100%; }
   body {
@@ -56,7 +56,7 @@ const FEELS = ['ok', 'ok', 'easy', 'ok', 'hard', 'ok', 'ok'];
 
 const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) throw new Error('見つからない: ' + sel); el.click(); return el; };
 const SCENES = {
-  home: { t: 'ラボ', h: '鍛えた部位が、そのまま育つ', p: '毎日の筋トレで、自分の「分身」を育てよう',
+  home: { t: 'ラボ', h: '鍛えた部位が、そのまま育つ', p: 'カプセルの中の分身が、筋トレの記録で育ちます',
     run: async w => {} },
   menu: { t: '今日のメニュー', h: '開くだけで、今日のメニュー', p: '動きの見本つき。全103種目から自動で提案',
     run: async w => { click(w, '[data-act="wk-open"]'); } },
