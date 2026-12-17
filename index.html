@@ -681,7 +681,7 @@ a.btn{text-decoration:none}
    マッスルラボ — 鍛えた部位がそのまま育つ、分身の育成ゲーム
    1ファイル完結・通信なし・保存は端末内（localStorage）のみ
    構成: 1.道具 2.データ 3.保存 4.ルール 5.分身とカプセルの絵 6.画面 7.実験（筋トレ）8.起動
-   iOS アプリ（Capacitor）の中だけ動くもの: 触覚（buzz）・記録の控え（store / restoreNative）・実験の時間のお知らせ（remind〜）。
+   iOS アプリ（Capacitor）の中だけ動くもの: 触覚（buzz）・記録の控え（store / restoreNative）・実験の時間のお知らせ（remind〜）・起動画面の絵を消す合図（launchDone）。
    どれも NATIVE が true のときだけ動き、Web・PWA・Claude Artifact では今までどおり
    ===================================================================== */
 const VERSION='1.0.0';
@@ -3039,7 +3039,7 @@ const API={
   get S(){ return S; }, set S(v){ S=v; },
   load,save,defaults,normalize,startDay,decideType,buildPlan,finishWorkout,restCheckIn,toggleMeal,nutrition,slotTarget,mealPick,mealOptions,
   lvInfo,rankIdx,weekReport,checkWeekly,candidates,initProg,setRestToday,setTrainToday,replanToday,recLeft,isReady,streakNow,swapItem,logWeight,targetReps,avatarSVG,growthAll,
-  NATIVE,buzz,restoreNative,remindList,syncRemind,remindAllow,
+  NATIVE,buzz,restoreNative,remindList,syncRemind,remindAllow,launchDone,
   BK_EVERY,BK_LATER,doneDays,backupInfo,markBackup,
   MV,MVD,mvGet,mvFrame,mvDraw,mvSolve,mvBlend,moveSVG,
   shiftDays(n){
@@ -3098,6 +3098,17 @@ function blinkLoop(){
   };
   setTimeout(go,1500);
 }
+// iOS アプリは、起動画面と同じ絵を画面の上に重ねたまま始まる（ios-app の SceneDelegate.swift の LaunchCover）。ホームが描けたら「消してよい」と合図する（docs #0015）。
+// 時刻や電池の帯のぶんの余白（safe-area）は、最初の1コマには届いていない。届く前に消すと、画面が下へずれるのが見えるので、届いてから合図する。
+// 3秒たっても届かないときは、待つのをやめて合図する。合図が届かないときは、アプリの側が 15秒で消す
+function launchDone(){
+  if(!NATIVE) return;
+  let done=false;
+  const tell=()=>{ if(done) return; done=true; try{ window.webkit.messageHandlers.launchDone.postMessage(true); }catch(e){} };
+  const look=()=>{ if(done) return; requestAnimationFrame(parseFloat(getComputedStyle(document.documentElement).paddingTop)>0?tell:look); };
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(()=>requestAnimationFrame(look));
+  setTimeout(tell,3000);
+}
 function boot(){
   load();
   document.addEventListener('click',e=>{
@@ -3127,6 +3138,7 @@ function boot(){
   let started=false;
   const start=restored=>{
     started=true;
+    launchDone();   // 描く前に頼んでおく（描くところで失敗しても、起動画面の絵が残ったままにならない）
     renderTabs();
     if(!S.onboarded) openOnboarding();
     else{ startDay(); render(true); setTimeout(flushEvents,700); }

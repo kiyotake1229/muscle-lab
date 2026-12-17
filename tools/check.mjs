@@ -213,13 +213,14 @@ function makeNative(opt = {}) {
     console, performance, setTimeout, clearTimeout, setInterval, clearInterval, Date: FakeDate,
     localStorage: { getItem: k => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: k => { delete ls[k]; } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    window: { Capacitor: { isNativePlatform: () => true, Plugins } },
+    window: { Capacitor: { isNativePlatform: () => true, Plugins }, webkit: opt.noPlugins ? undefined : { messageHandlers: { launchDone: { postMessage: a => { rec('App', 'launchDone', a); } } } } },
     __MLAB_TEST__: a => { napi = a; },
   };
+  if (opt.raf) nctx.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
   vm.createContext(nctx);
   vm.runInContext(m[1], nctx, { filename: 'index.html<script>' });
   const of = (plugin, method) => calls.filter(c => c.plugin === plugin && (!method || c.method === method));
-  return { api: napi, calls, of, ls, prefs, state, FIXED };
+  return { api: napi, calls, of, ls, prefs, state, FIXED, ctx: nctx };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'musclelab.v1';
@@ -573,6 +574,36 @@ function startNative(n, profile) {
   ok(/const copied=\(\)=>\{\s*markBackup\(\);/.test(src) && src.includes('navigator.clipboard.writeText(ta.value).then(copied,fallback)'), '「コピーする」で、控えを取った日を覚えていない');
   ok(/startDay\(\);\s*S\.bk=\{at:today\(\),n:doneDays\(\),later:null\};/.test(src), '記録を読み込んだときに、控えを取った日を覚えていない');
   ok(src.includes('id="bk-st"') && src.includes('data-act="bk-later"') && src.includes('id="bk-card"'), '設定の画面の控えの日付か、お知らせのカード・「あとで」のボタンが無い');
+}
+
+// ---- 11. 起動画面の絵を、ホームが描けるまで残す（iOS アプリの中だけ。docs #0015） ----
+{
+  api.launchDone();   // Web では何も起きず、例外も出ないこと
+  // 画面の上の余白（safe-area）は、最初の1コマには届いていない。pad で、届く前（0）と届いたあと（62）を作る
+  const open = opt => { const n = makeNative(opt); n.pad = 0; n.ctx.document = { documentElement: {} }; n.ctx.getComputedStyle = () => ({ paddingTop: n.pad + 'px' }); n.api.launchDone(); return n; };
+  const told = n => n.of('App', 'launchDone').length;
+  const a = open({ raf: true }), b = open({}), c = open({ raf: true }), d = open({ noPlugins: true, raf: true });
+  ok(told(a) === 0, '画面を描く前に、起動画面の絵を消す合図を送った');
+  await sleep(300);
+  ok(told(a) === 0, '上の余白が届く前に、起動画面の絵を消す合図を送った（画面が下へずれるのが見える）');
+  a.pad = 62; d.pad = 62;
+  await sleep(150);
+  ok(told(a) === 1, 'ホームが描けて余白も届いたのに、起動画面の絵を消す合図を送っていない');
+  await sleep(2000);
+  ok(told(b) === 0 && told(c) === 0, '3秒たつ前に、待つのをやめた');
+  await sleep(900);
+  ok(told(b) === 1, '描けた合図（requestAnimationFrame）が来ないときに、3秒で起動画面の絵を消していない');
+  ok(told(c) === 1, '余白が届かないときに、3秒で起動画面の絵を消していない');
+  ok(told(a) === 1, '起動画面の絵を消す合図を、2回送った');
+  ok(d.calls.length === 0, '受け取る側が無いのに、合図を送ろうとした');
+  ok(/started=true;\s*launchDone\(\);[^\n]*\n\s*renderTabs\(\);/.test(m[1]), '起動の処理（start）のはじめで launchDone を呼んでいない（描くところで失敗すると、絵が残ったままになる）');
+  // 重ねる側（Swift）。最初の1コマから重ねること、合図の名前が同じこと、合図が届かなくても自分で消えること
+  const sw = fs.readFileSync(path.join(dir, '..', 'ios-app', 'ios', 'App', 'App', 'SceneDelegate.swift'), 'utf8');
+  ok(/willConnectTo session[^\n]*\{\n\s*launchCover\.put\(on: window\?\.rootViewController\)/.test(sw), 'SceneDelegate の willConnectTo のはじめで、起動画面の絵を重ねていない（最初の1コマに間に合わず、またたいて見える）');
+  ok(sw.includes('UIStoryboard(name: "LaunchScreen"'), '重ねる絵が、起動画面（LaunchScreen）と別のものになっている');
+  const sig = (sw.match(/signal = "(\w+)"/) || [])[1], lim = +(sw.match(/limit: TimeInterval = (\d+)/) || [])[1];
+  ok(!!sig && m[1].includes(`messageHandlers.${sig}.postMessage(`), `合図の名前が、index.html と SceneDelegate.swift で違う（${sig}）`);
+  ok(lim >= 5 && lim <= 20 && /asyncAfter\(deadline: \.now\(\) \+ LaunchCover\.limit\)[^\n]*lift\(\)/.test(sw), `合図が届かないときに、起動画面の絵を自分で消す作りになっていない（${lim}秒）`);
 }
 
 // --- 見た目のルール（共通の CLAUDE.md 11章「AIっぽさを出さない」。docs #0014）: あとから足した画面で戻ってしまわないように見張る ---
