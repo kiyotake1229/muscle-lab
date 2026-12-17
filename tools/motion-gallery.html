@@ -74,6 +74,10 @@ waitApi().then(api => {
   // アプリの見た目の指定のうち、動きの図に関するものだけを借りる
   const css = [];
   for (const sh of frame.contentDocument.styleSheets) for (const r of sh.cssRules) if (r.selectorText && r.selectorText.includes('.mv')) css.push(r.cssText);
+  // 図の色に使っている変数（芽の緑など）も、アプリの値をそのまま借りる。アプリ側で名前が変わっても、色が抜けない
+  const root = frame.contentWindow.getComputedStyle(frame.contentDocument.documentElement);
+  const vars = [...new Set((css.join(' ').match(/var\(--[\w-]+/g) || []).map(x => x.slice(4)))].map(n => [n, root.getPropertyValue(n).trim()]).filter(x => x[1]);
+  css.push(':root{' + vars.map(x => x.join(':')).join(';') + '}');
   const st = document.createElement('style'); st.textContent = css.join('\n'); document.head.appendChild(st);
   const part = q.get('part'), id = q.get('id');
   const nav = document.getElementById('nav');
